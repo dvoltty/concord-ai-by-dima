@@ -51,8 +51,11 @@ document.addEventListener("click",async e=>{
  finally{b.disabled=false;}
 },true);;
 
-function syncResponseToolbar(){
- document.querySelectorAll("#messages .message-row").forEach(row=>{
+let concordSavedSyncKey="";
+let concordSavedSyncBusy=false;
+async function syncResponseToolbar(){
+ const rows=[...document.querySelectorAll("#messages .message-row")];
+ rows.forEach(row=>{
   const buttons=row.querySelectorAll(".message-actions [data-msg-action]"),ai=row.querySelector(".msg.ai");if(!buttons.length||!ai)return;
   const index=Number(buttons[0].dataset.index),key="concord_feedback_"+(conversation()||"new")+"_"+index,rating=localStorage.getItem(key);
   buttons.forEach(btn=>{
@@ -60,9 +63,24 @@ function syncResponseToolbar(){
    if(btn.dataset.msgAction==="save")btn.setAttribute("aria-pressed",localStorage.getItem("concord_saved_"+(conversation()||"new")+"_"+index)==="1");
   });
  });
+ const cid=conversation(),tokenValue=token();
+ if(!cid||!tokenValue||concordSavedSyncBusy||concordSavedSyncKey===cid||!rows.length)return;
+ concordSavedSyncBusy=true;
+ try{
+  const data=await call("/responses/list",{});
+  const saved=data.responses||[];
+  rows.forEach(row=>{
+   const button=row.querySelector('[data-msg-action="save"]'),ai=row.querySelector(".msg.ai");if(!button||!ai)return;
+   const index=Number(button.dataset.index),exists=saved.some(item=>String(item.conversation_id||"")===String(cid)&&item.content===ai.innerText);
+   button.setAttribute("aria-pressed",String(exists));
+   localStorage.setItem("concord_saved_"+cid+"_"+index,exists?"1":"");
+  });
+  concordSavedSyncKey=cid;
+ }catch(err){console.warn("Could not sync saved response states",err.message);}
+ finally{concordSavedSyncBusy=false;}
 }
 let concordToolbarSyncTimer;
-new MutationObserver(()=>{clearTimeout(concordToolbarSyncTimer);concordToolbarSyncTimer=setTimeout(syncResponseToolbar,80);}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(()=>{clearTimeout(concordToolbarSyncTimer);concordToolbarSyncTimer=setTimeout(syncResponseToolbar,100);}).observe(document.body,{childList:true,subtree:true});
 const langs=["Auto-detect","English","Yoruba","Hausa","Igbo","Nigerian Pidgin","French","Spanish","Portuguese","German","Arabic","Chinese","Japanese","Korean","Swahili","Hindi"];
 function addTranslationPanel(){
  const host=document.querySelector("#dictionaryContent");if(!host||document.querySelector("#concordTranslationPanel"))return;
