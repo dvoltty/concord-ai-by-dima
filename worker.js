@@ -14,9 +14,13 @@ async function askProvider(provider,history,image,env){
  const last=history[history.length-1];const prompt=last.content;
  if(provider==="workers-ai"){
   if(!env.AI)return {error:"Cloudflare Workers AI binding is not configured."};
-  const model="@cf/meta/llama-3.1-8b-instruct";
-  const r=await env.AI.run(model,{messages:history.map(m=>({role:m.role,content:m.content}))});
-  return {answer:r.response||r.result?.response||JSON.stringify(r),model,provider};
+  // Use a currently supported GPT-OSS model; the previous Llama 3.1 model was deprecated.
+  const model="@cf/openai/gpt-oss-20b";
+  const r=await env.AI.run(model,{messages:history.map(m=>({role:m.role,content:m.content})),max_tokens:2048});
+  const answer=r?.response||r?.result?.response||r?.choices?.[0]?.message?.content;
+  if(r?.errors?.length||r?.success===false)return {error:r.errors.map(x=>x.message||String(x)).join("; ")||"Cloudflare AI returned an unsuccessful response."};
+  if(typeof answer!=="string"||!answer.trim())return {error:"Cloudflare AI returned an empty response: "+JSON.stringify(r).slice(0,500)};
+  return {answer,model,provider};
  }
  if(provider==="gemini"){
   if(!env.GEMINI_API_KEY)return {error:"GEMINI_API_KEY is not configured in Worker secrets."};
