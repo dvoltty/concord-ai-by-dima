@@ -82,6 +82,6 @@ async function openSavedCollection(){
  }catch(err){list.textContent=err.message;}
 }
 const sideObserver=new MutationObserver(installSavedCollection);sideObserver.observe(document.body,{childList:true,subtree:true});
-document.addEventListener("click",e=>{if(e.target.closest("#concordSavedCollectionBtn"))openSavedCollection();});
+
 function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 })();
