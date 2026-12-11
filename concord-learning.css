@@ -10,3 +10,54 @@
 
 .concord-dict-speaker.is-playing{background:#eaf2ff;box-shadow:0 0 0 4px #3978f622;animation:concord-speaker-pulse 1.4s ease-in-out infinite}
 @keyframes concord-speaker-pulse{0%,100%{box-shadow:0 0 0 2px #3978f622}50%{box-shadow:0 0 0 6px #3978f610}}
+
+.concord-centre-page{max-width:1180px;margin:0 auto;padding:26px 28px 60px;color:var(--ink,#17263d)}
+.concord-centre-head h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.04em;margin:8px 0 10px}
+.concord-centre-kicker{font-size:10px;letter-spacing:.15em;font-weight:800;color:#3978f6}
+.concord-centre-lead{max-width:850px;color:#6b7890;font-size:13px;line-height:1.7;margin:0 0 20px}
+.concord-centre-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:#fff;border:1px solid #e5ebf3;border-radius:14px;padding:15px;margin:18px 0}
+.concord-centre-controls label,.concord-plan-form label,.concord-admin-panel label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;color:#56647a;min-width:160px;flex:1}
+.concord-centre-controls select,.concord-centre-controls input,.concord-plan-form input,.concord-plan-form select,.concord-admin-panel input,.concord-admin-panel select,.concord-admin-panel textarea{width:100%;border:1px solid #dce4ed;border-radius:9px;background:#fff;color:#17263d;padding:10px;font:inherit;font-size:12px}
+.concord-action-primary{border:0;border-radius:9px;padding:11px 15px;background:#3978f6;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
+.concord-source-note,.concord-news-integrity,.concord-outline-warning,.concord-admin-note{border:1px solid #dbe7f7;border-radius:12px;background:#f5f9ff;padding:13px 15px;margin:12px 0;color:#42536c;font-size:12px;line-height:1.6}
+.concord-source-note a,.concord-news-actions a{color:#2867cb;font-weight:750}
+.concord-unverified{display:block;margin-top:5px;color:#8a5a12;font-weight:700}
+.concord-outline-warning{background:#fffaf0;border-color:#f1dfb8;color:#74521c}
+.concord-topic-heading{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+.concord-topic-heading h2{font-size:19px;margin:0}.concord-topic-heading span{font-size:11px;color:#728096}
+.concord-topic-list{display:grid;gap:9px}
+.concord-topic-card{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border:1px solid #e5ebf3;border-radius:12px;padding:15px}
+.concord-topic-card small{font-size:9px;letter-spacing:.1em;color:#7b8ba2;font-weight:800}
+.concord-topic-card h3{font-size:14px;margin:5px 0 8px}
+.concord-status{font-size:10px;border-radius:99px;padding:4px 8px;background:#f0f3f7;color:#627187}
+.status-mastered{background:#e7f6ee;color:#187548}.status-learning{background:#eaf2ff;color:#285eaa}.status-needs-revision{background:#fff2df;color:#8a5a12}
+.concord-topic-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.concord-topic-actions button,.concord-topic-actions select{border:1px solid #dce4ed;border-radius:8px;background:#fff;color:#315b96;padding:7px 9px;font-size:10px;font-weight:650}
+.concord-topic-actions .concord-topic-master{color:#187548;border-color:#bfe3ce}
+.concord-empty,.concord-success{padding:24px;background:#fff;border:1px dashed #d7e0ec;border-radius:13px;color:#68778d;font-size:12px;line-height:1.65}
+.concord-empty strong{color:#24354c}.concord-empty p{margin:7px 0 12px}
+.concord-plan-form,.concord-admin-panel{background:#fff;border:1px solid #e4eaf2;border-radius:13px;padding:18px;margin:16px 0}
+.concord-plan-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.concord-plan-form h3{grid-column:1/-1;margin:0 0 4px;font-size:16px}
+.concord-plan-form button{grid-column:1/-1;justify-self:start}
+.concord-official-sources{margin-top:30px}.concord-official-sources h2{font-size:18px}
+.concord-source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.concord-source-grid a{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #e5ebf3;border-radius:10px;padding:13px}
+.concord-source-grid strong{font-size:12px}.concord-source-grid span{font-size:10px;color:#3978f6}
+.concord-news-list{display:grid;gap:12px}.concord-news-card{background:#fff;border:1px solid #e5ebf3;border-radius:14px;padding:17px}
+.concord-news-card.urgent{border-left:4px solid #d44a4a}
+.concord-news-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:10px;color:#627187}
+.concord-news-meta span,.concord-news-meta b{background:#f1f5fa;border-radius:99px;padding:5px 8px}
+.concord-news-meta b{background:#eaf2ff;color:#285eaa}
+.concord-news-card h2{font-size:17px;margin:12px 0 7px}.concord-news-card p{font-size:12px;line-height:1.65;color:#68778d}
+.concord-news-card small{font-size:10px;color:#8290a4}
+.concord-news-card details{font-size:12px;color:#53647a;margin-top:10px}.concord-news-card summary{cursor:pointer;font-weight:700}
+.concord-news-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;align-items:center}
+.concord-news-actions button{border:1px solid #dce4ed;border-radius:8px;padding:8px 10px;background:#fff;color:#315b96;font-size:10px;font-weight:700}
+.concord-admin-panel summary{font-size:12px;font-weight:800;cursor:pointer}
+.concord-admin-panel form{display:grid;gap:10px;margin-top:15px}
+.concord-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.concord-admin-panel textarea{resize:vertical}
+.concord-success{border-style:solid;border-color:#bfe3ce;background:#f0faf4;color:#187548}
+@media(max-width:760px){.concord-centre-page{padding:18px 14px 42px}.concord-topic-card{align-items:flex-start;flex-direction:column}.concord-topic-actions{justify-content:flex-start}.concord-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.concord-plan-form,.concord-admin-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.concord-source-grid{grid-template-columns:1fr}.concord-centre-controls{padding:11px}.concord-centre-controls label{min-width:100%}}
