@@ -14,7 +14,7 @@ async function init(db){
   NECO:["English Language","Mathematics","Civic Education","Biology","Chemistry","Physics","Further Mathematics","Agricultural Science","Economics","Government","Geography","Literature in English","Commerce","Financial Accounting","Computer Studies","Data Processing","Technical Drawing","CRS","IRS","Yoruba","Igbo","Hausa"],
   "Post-UTME":["Use of English","Mathematics","Physics","Chemistry","Biology","Government","Economics","Literature in English","Commerce","Accounting","Geography","Agricultural Science"]
  };
- for(const [exam,list] of Object.entries(subjects)){for(let i=0;i<list.length;i++)await db.prepare("INSERT OR IGNORE INTO exam_subjects(exam,subject,sort_order) VALUES(?,?,?)").bind(exam,list[i],i).run();}
+ const seeded=await db.prepare("SELECT COUNT(*) AS total FROM exam_subjects").first();if(!seeded?.total){const statements=[];for(const [exam,list] of Object.entries(subjects)){for(let i=0;i<list.length;i++)statements.push(db.prepare("INSERT OR IGNORE INTO exam_subjects(exam,subject,sort_order) VALUES(?,?,?)").bind(exam,list[i],i));}if(statements.length)await db.batch(statements);}
 
 }
 async function auth(req,db){const t=(req.headers.get("Authorization")||"").replace("Bearer ","");return t?db.prepare("SELECT u.id,u.name,u.email,u.focus FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires_at>?").bind(t,new Date().toISOString()).first():null;}
