@@ -64,7 +64,8 @@ async function syncResponseToolbar(){
   });
  });
  const cid=conversation(),tokenValue=token();
- if(!cid||!tokenValue||concordSavedSyncBusy||concordSavedSyncKey===cid||!rows.length)return;
+ const syncKey=cid+"|"+rows.length;
+ if(!cid||!tokenValue||concordSavedSyncBusy||concordSavedSyncKey===syncKey||!rows.length)return;
  concordSavedSyncBusy=true;
  try{
   const data=await call("/responses/list",{});
@@ -75,7 +76,7 @@ async function syncResponseToolbar(){
    button.setAttribute("aria-pressed",String(exists));
    localStorage.setItem("concord_saved_"+cid+"_"+index,exists?"1":"");
   });
-  concordSavedSyncKey=cid;
+  concordSavedSyncKey=syncKey;
  }catch(err){console.warn("Could not sync saved response states",err.message);}
  finally{concordSavedSyncBusy=false;}
 }
