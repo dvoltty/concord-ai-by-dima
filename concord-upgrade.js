@@ -25,7 +25,7 @@ document.addEventListener("click",async e=>{
    const title=window.prompt("Give this saved response a title","Saved CONCORD response")||"Saved response";
    const notes=window.prompt("Add a note (optional)","")||"";const folder=window.prompt("Collection folder (e.g. English, Science, Revision)","General")||"General";
    await call("/responses/save",{conversationId:conversation(),title,content:answer,notes,tags:[folder]});
-   b.setAttribute("aria-pressed","true");toast("Saved to your CONCORD collection.");
+   toast("Saved to your CONCORD collection.");
   }
   if(action==="regenerate"){
    const msgs=[...document.querySelectorAll("#messages .message-row")];let q="";
