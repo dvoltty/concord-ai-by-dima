@@ -4,6 +4,7 @@ const token=()=>sessionStorage.getItem("concord_token")||"";
 const call=async(path,body={})=>{const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token()},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"The request could not be completed.");return d};
 const toast=m=>{if(typeof window.toast==="function")window.toast(m);else{let n=document.getElementById("toast");if(n){n.textContent=m;n.classList.remove("hidden");setTimeout(()=>n.classList.add("hidden"),2600);}}};
 const extractResponseText=el=>{if(!el)return"";const copy=el.cloneNode(true);copy.querySelector(".msg-meta")?.remove();return copy.innerText.trim();};
+const copyText=async value=>{if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(value);return;}catch{}}const area=document.createElement("textarea");area.value=value;area.setAttribute("readonly","");area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();if(!ok)throw new Error("Clipboard access failed. Select and copy the response manually.");};
 const getAnswer=i=>extractResponseText(document.querySelectorAll("#messages .message-row .msg.ai")[Math.floor(i/2)]);
 const conversation=()=>window.currentConversationId||null;
 document.addEventListener("click",async e=>{
@@ -15,10 +16,11 @@ document.addEventListener("click",async e=>{
  b.disabled=true;
  try{
   if(action==="copy"){
-   await navigator.clipboard.writeText(answer);
+   await copyText(answer);
+   const originalIcon=b.innerHTML;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
    b.dataset.tooltip="Copied";b.classList.add("is-copied");
-   clearTimeout(b._tooltipTimer);b._tooltipTimer=setTimeout(()=>{b.dataset.tooltip=b.getAttribute("aria-label")||"Copy response";b.classList.remove("is-copied");},1400);
-   toast("Copied");
+   clearTimeout(b._tooltipTimer);b._tooltipTimer=setTimeout(()=>{b.dataset.tooltip="Copy";b.innerHTML=originalIcon;b.classList.remove("is-copied");},1400);
+   toast("Response copied.");
   }
   if(action==="like"||action==="dislike"){
    const feedbackKey="concord_feedback_"+(conversation()||"new")+"_"+index,wasSelected=b.getAttribute("aria-pressed")==="true",rating=wasSelected?"none":action;
