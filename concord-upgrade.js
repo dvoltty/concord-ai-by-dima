@@ -23,8 +23,8 @@ document.addEventListener("click",async e=>{
   }
   if(action==="save"){
    const title=window.prompt("Give this saved response a title","Saved CONCORD response")||"Saved response";
-   const notes=window.prompt("Add a note (optional)","")||"";
-   await call("/responses/save",{conversationId:conversation(),title,content:answer,notes,tags:[]});
+   const notes=window.prompt("Add a note (optional)","")||"";const folder=window.prompt("Collection folder (e.g. English, Science, Revision)","General")||"General";
+   await call("/responses/save",{conversationId:conversation(),title,content:answer,notes,tags:[folder]});
    toast("Saved to your CONCORD collection.");
   }
   if(action==="regenerate"){
@@ -64,4 +64,24 @@ document.addEventListener("click",async e=>{
 const observer=new MutationObserver(()=>{if(document.querySelector('[data-view="dictionary"].active'))addTranslationPanel();});
 observer.observe(document.body,{childList:true,subtree:true});
 document.addEventListener("click",e=>{if(e.target.closest('[data-view="dictionary"]'))setTimeout(addTranslationPanel,60);});
+
+function installSavedCollection(){
+ const side=document.querySelector(".sidebar");if(!side||document.querySelector("#concordSavedCollectionBtn"))return;
+ const btn=document.createElement("button");btn.id="concordSavedCollectionBtn";btn.className="side-link";btn.type="button";btn.textContent="▤  Saved responses";side.appendChild(btn);
+ btn.addEventListener("click",openSavedCollection);
+}
+async function openSavedCollection(){
+ let modal=document.querySelector("#concordSavedCollectionModal");
+ if(!modal){modal=document.createElement("div");modal.id="concordSavedCollectionModal";modal.style.cssText="position:fixed;inset:0;z-index:9999;background:#020817bb;display:grid;place-items:center;padding:16px";
+ modal.innerHTML='<section style="width:min(850px,100%);max-height:88vh;overflow:auto;background:var(--white,#111a2d);color:var(--ink,#f5f7ff);border:1px solid var(--line,#26344d);border-radius:18px;padding:20px"><header style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><h2 style="margin:0">My saved responses</h2><p style="margin:5px 0;color:var(--muted)">Your personal learning collection</p></div><button id="concordSavedClose" class="btn btn-light">Close</button></header><input id="concordSavedSearch" placeholder="Search saved responses…" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;margin:12px 0"><div id="concordSavedList">Loading your collection…</div></section>';
+ document.body.appendChild(modal);modal.addEventListener("click",e=>{if(e.target===modal||e.target.id==="concordSavedClose")modal.remove();});}
+ const list=modal.querySelector("#concordSavedList");
+ try{const data=await call("/responses/list",{});const items=data.responses||[];const render=(filter="")=>{const rows=items.filter(x=>(x.title+" "+x.content+" "+x.notes+" "+(x.tags||[]).join(" ")).toLowerCase().includes(filter.toLowerCase()));list.innerHTML=rows.length?rows.map(x=>'<article style="border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(x.title)+'</b><span style="font-size:11px;color:var(--muted)">'+esc((x.tags||[]).join(", ")||"General")+'</span></div><p style="white-space:pre-wrap;max-height:130px;overflow:auto;font-size:13px;line-height:1.6">'+esc(x.content.slice(0,1800))+'</p><p style="font-size:12px;color:var(--muted)">'+esc(x.notes||"No personal note")+'</p><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-light" data-saved-edit="'+x.id+'">Edit title / notes</button><button class="btn btn-light" data-saved-copy="'+x.id+'">Copy</button><button class="btn btn-light" data-saved-remove="'+x.id+'">Remove</button></div></article>').join(""):'<p style="color:var(--muted)">No saved responses found.</p>';};
+ render();modal.querySelector("#concordSavedSearch").oninput=e=>render(e.target.value);
+ modal.querySelector("#concordSavedList").onclick=async e=>{const id=e.target.dataset.savedEdit||e.target.dataset.savedCopy||e.target.dataset.savedRemove;if(!id)return;const item=items.find(x=>x.id===id);if(!item)return;try{if(e.target.dataset.savedCopy){await navigator.clipboard.writeText(item.content);toast("Saved response copied.");}if(e.target.dataset.savedRemove){if(!confirm("Remove this saved response?"))return;await call("/responses/remove",{id});items.splice(items.indexOf(item),1);render(modal.querySelector("#concordSavedSearch").value);toast("Removed from your collection.");}if(e.target.dataset.savedEdit){const title=prompt("Update title",item.title);if(title===null)return;const notes=prompt("Update personal notes",item.notes||"");if(notes===null)return;const folder=prompt("Collection folder",item.tags?.[0]||"General")||"General";await call("/responses/update",{id,title,notes,tags:[folder]});item.title=title;item.notes=notes;item.tags=[folder];render(modal.querySelector("#concordSavedSearch").value);toast("Saved response updated.");}}catch(err){toast(err.message);}};
+ }catch(err){list.textContent=err.message;}
+}
+const sideObserver=new MutationObserver(installSavedCollection);sideObserver.observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",e=>{if(e.target.closest("#concordSavedCollectionBtn"))openSavedCollection();});
+function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 })();
