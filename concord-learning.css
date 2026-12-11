@@ -61,3 +61,6 @@
 .concord-success{border-style:solid;border-color:#bfe3ce;background:#f0faf4;color:#187548}
 @media(max-width:760px){.concord-centre-page{padding:18px 14px 42px}.concord-topic-card{align-items:flex-start;flex-direction:column}.concord-topic-actions{justify-content:flex-start}.concord-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.concord-plan-form,.concord-admin-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.concord-source-grid{grid-template-columns:1fr}.concord-centre-controls{padding:11px}.concord-centre-controls label{min-width:100%}}
+
+.concord-progress-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid #e3ebf6;background:#fff;border-radius:11px;padding:12px 14px;margin:12px 0;color:#33465f;font-size:11px}
+.concord-progress-summary strong{font-size:12px}.concord-progress-summary span{color:#6a7890}
