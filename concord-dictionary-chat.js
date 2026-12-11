@@ -2,6 +2,7 @@
   "use strict";
   const $ = (selector, root) => (root || document).querySelector(selector);
   const clean = value => String(value || "").replace(/\s+/g, " ").trim();
+  let currentAudio = null;
   let lastWord = "";
   function context(host) {
     const word = clean($(".dict-word", host)?.textContent);
@@ -44,6 +45,7 @@
       speaker.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a9 9 0 0 1 0 11"/></svg>';
       pron.appendChild(speaker);
     }
+    const audioBar = $("#clPronunciation .cl-audio-buttons", host); if (audioBar && !audioBar.querySelector("[data-cl-replay]")) { const replay = document.createElement("button"); replay.type = "button"; replay.className = "cl-audio-btn"; replay.dataset.clReplay = "true"; replay.textContent = "Replay"; replay.title = "Replay pronunciation"; audioBar.appendChild(replay); }
     const actions = $(".dict-inline-actions", host);
     if (actions && !$(".concord-dict-context-actions", host)) {
       const row = document.createElement("div");
@@ -60,6 +62,39 @@
       actions.insertAdjacentElement("afterend", row);
     }
   }
+  document.addEventListener("click", event => {
+    const recorded = event.target.closest("[data-cl-recorded]");
+    const replay = event.target.closest("[data-cl-replay]");
+    const pause = event.target.closest("[data-cl-pause]");
+    const resume = event.target.closest("[data-cl-resume]");
+    const stop = event.target.closest("[data-cl-stop]");
+    if (recorded || replay) {
+      const source = $("#dictionaryContent [data-play-audio]");
+      const url = source && source.dataset.playAudio;
+      if (url && /^https:\/\//i.test(url)) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+        currentAudio = new Audio(url);
+        const speaker = $(".concord-dict-speaker");
+        currentAudio.onplay = () => { if (speaker) speaker.classList.add("is-playing"); };
+        currentAudio.onpause = () => { if (speaker) speaker.classList.remove("is-playing"); };
+        currentAudio.onended = () => { currentAudio = null; if (speaker) speaker.classList.remove("is-playing"); };
+        currentAudio.onerror = () => { currentAudio = null; if (speaker) speaker.classList.remove("is-playing"); if (typeof window.toast === "function") window.toast("Dictionary audio is unavailable. Try the browser voice instead."); };
+        currentAudio.play().catch(() => { currentAudio = null; if (typeof window.toast === "function") window.toast("Could not play the dictionary recording."); });
+        return;
+      }
+      if (replay) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        const listen = $('#clPronunciation [data-cl-say="normal"]');
+        if (listen) listen.click();
+        else if (typeof window.toast === "function") window.toast("Pronunciation audio is unavailable in this browser.");
+        return;
+      }
+    }
+    if (pause && currentAudio) { event.preventDefault(); event.stopImmediatePropagation(); currentAudio.pause(); return; }
+    if (resume && currentAudio) { event.preventDefault(); event.stopImmediatePropagation(); currentAudio.play().catch(() => {}); return; }
+    if (stop && currentAudio) { event.preventDefault(); event.stopImmediatePropagation(); currentAudio.pause(); currentAudio.currentTime = 0; currentAudio = null; const speaker = $(".concord-dict-speaker"); if (speaker) speaker.classList.remove("is-playing"); return; }
+  }, true);
   document.addEventListener("click", event => {
     const speaker = event.target.closest(".concord-dict-speaker");
     if (speaker) {
