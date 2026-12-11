@@ -7,33 +7,37 @@ const getAnswer=i=>document.querySelectorAll("#messages .message-row .msg.ai")[M
 const conversation=()=>window.currentConversationId||null;
 document.addEventListener("click",async e=>{
  const b=e.target.closest("[data-msg-action]");if(!b)return;
- const action=b.dataset.msgAction;const index=Number(b.dataset.index);const row=b.closest(".message-row");const answer=row?.querySelector(".msg.ai")?.innerText||"";
- if(!answer)return;
- if(!["copy","like","dislike","save","regenerate","read","share","report","note","flashcards","quiz","simple","detail"].includes(action))return;
+ const action=b.dataset.msgAction,index=Number(b.dataset.index),row=b.closest(".message-row");
+ const answer=row?.querySelector(".msg.ai")?.innerText||"";
+ if(!answer||!["copy","like","dislike","save","regenerate","read","share","report","note","flashcards","quiz","simple","detail"].includes(action))return;
  e.preventDefault();e.stopImmediatePropagation();
- const original=b.innerHTML;b.disabled=true;
+ b.disabled=true;
  try{
-  if(action==="copy"){await navigator.clipboard.writeText(answer);toast("Response copied.");}
+  if(action==="copy"){
+   await navigator.clipboard.writeText(answer);
+   b.dataset.tooltip="Copied";b.classList.add("is-copied");
+   clearTimeout(b._tooltipTimer);b._tooltipTimer=setTimeout(()=>{b.dataset.tooltip=b.getAttribute("aria-label")||"Copy response";b.classList.remove("is-copied");},1400);
+   toast("Copied");
+  }
   if(action==="like"||action==="dislike"){
-   let reason="";
-   if(action==="dislike"){reason=window.prompt("What could be improved? (Incorrect information, unclear explanation, incomplete answer, irrelevant response, poor formatting, or other)","");}
-   await call("/responses/feedback",{conversationId:conversation(),messageIndex:index,rating:action,reason:reason||""});
-   row.querySelectorAll('[data-msg-action="like"],[data-msg-action="dislike"]').forEach(x=>{x.setAttribute("aria-pressed",String(x===b));});
+   await call("/responses/feedback",{conversationId:conversation(),messageIndex:index,rating:action,reason:""});
+   localStorage.setItem("concord_feedback_"+(conversation()||"new")+"_"+index,action);
+   row.querySelectorAll('[data-msg-action="like"],[data-msg-action="dislike"]').forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.msgAction===action)));
    toast("Thank you for your feedback.");
   }
   if(action==="save"){
-   const title=window.prompt("Give this saved response a title","Saved CONCORD response")||"Saved response";
-   const notes=window.prompt("Add a note (optional)","")||"";const folder=window.prompt("Collection folder (e.g. English, Science, Revision)","General")||"General";
-   await call("/responses/save",{conversationId:conversation(),title,content:answer,notes,tags:[folder]});
-   b.setAttribute("aria-pressed","true");toast("Saved to your CONCORD collection.");
+   const data=await call("/responses/list",{});
+   const existing=(data.responses||[]).find(x=>String(x.conversation_id||"")===String(conversation()||"")&&x.content===answer);
+   if(existing){await call("/responses/remove",{id:existing.id});b.setAttribute("aria-pressed","false");toast("Removed from your saved responses.");}
+   else{const saved=await call("/responses/save",{conversationId:conversation(),title:"Saved CONCORD response",content:answer,notes:"",tags:["General"]});b.setAttribute("aria-pressed","true");b.dataset.savedId=saved.id||"";toast("Saved to your CONCORD collection.");}
+   localStorage.setItem("concord_saved_"+(conversation()||"new")+"_"+index,existing?"":"1");
   }
   if(action==="regenerate"){
-   const msgs=[...document.querySelectorAll("#messages .message-row")];let q="";
-   for(let n=msgs.indexOf(row)-1;n>=0;n--){const u=msgs[n].querySelector(".msg.user");if(u){q=u.innerText;break;}}
-   if(!q)throw new Error("The original question could not be found.");
-   const input=document.querySelector("#chatInput");if(!input)throw new Error("Open the chat to regenerate this response.");
-   input.value="Please generate a fresh alternative answer to my previous question: "+q;
-   document.querySelector("#chatForm")?.requestSubmit();toast("Generating an alternative. The previous answer is preserved.");
+   const previous=activeChat.slice(0,index).reverse().find(x=>x.role==="user");
+   if(!previous)throw new Error("The original question could not be found.");
+   activeChat=activeChat.slice(0,index);renderMessages();
+   messageQueue.push({prompt:previous.content,image:null,level:document.querySelector("#explanationLevel")?.value||"examination-focused"});
+   processMessageQueue();
   }
   if(action==="read"){if(!("speechSynthesis"in window))throw new Error("Read aloud is unavailable in this browser.");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(answer);u.rate=1;speechSynthesis.speak(u);}
   if(action==="share"){if(navigator.share)await navigator.share({title:"CONCORD AI response",text:answer});else{await navigator.clipboard.writeText(answer);toast("Response copied for sharing.");}}
@@ -44,8 +48,21 @@ document.addEventListener("click",async e=>{
    const input=document.querySelector("#chatInput");if(!input)throw new Error("Open the chat to use this action.");input.value=prompts[action]+"\n\n"+answer;document.querySelector("#chatForm")?.requestSubmit();
   }
  }catch(err){toast(err.message||"Action failed.");}
- finally{b.disabled=false;b.innerHTML=original;}
-},true);
+ finally{b.disabled=false;}
+},true);;
+
+function syncResponseToolbar(){
+ document.querySelectorAll("#messages .message-row").forEach(row=>{
+  const buttons=row.querySelectorAll(".message-actions [data-msg-action]"),ai=row.querySelector(".msg.ai");if(!buttons.length||!ai)return;
+  const index=Number(buttons[0].dataset.index),key="concord_feedback_"+(conversation()||"new")+"_"+index,rating=localStorage.getItem(key);
+  buttons.forEach(btn=>{
+   if(btn.dataset.msgAction==="like"||btn.dataset.msgAction==="dislike")btn.setAttribute("aria-pressed",String(btn.dataset.msgAction===rating));
+   if(btn.dataset.msgAction==="save")btn.setAttribute("aria-pressed",localStorage.getItem("concord_saved_"+(conversation()||"new")+"_"+index)==="1");
+  });
+ });
+}
+let concordToolbarSyncTimer;
+new MutationObserver(()=>{clearTimeout(concordToolbarSyncTimer);concordToolbarSyncTimer=setTimeout(syncResponseToolbar,80);}).observe(document.body,{childList:true,subtree:true});
 const langs=["Auto-detect","English","Yoruba","Hausa","Igbo","Nigerian Pidgin","French","Spanish","Portuguese","German","Arabic","Chinese","Japanese","Korean","Swahili","Hindi"];
 function addTranslationPanel(){
  const host=document.querySelector("#dictionaryContent");if(!host||document.querySelector("#concordTranslationPanel"))return;
