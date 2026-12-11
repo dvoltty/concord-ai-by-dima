@@ -104,7 +104,7 @@ if(u.pathname==="/api/learning/profile"){
  const user=await auth(req,env.DB);if(!user)return json({error:"Please sign in again."},401);
  if(b.action==="get"){const x=await env.DB.prepare("SELECT profile_json,updated_at FROM learning_profiles WHERE user_id=?").bind(user.id).first();return json({profile:x?JSON.parse(x.profile_json):{},updatedAt:x?x.updated_at:null});}
  const p=b.profile;if(!p||typeof p!=="object")return json({error:"A learning profile is required."},400);
- const now=new Date().toISOString();await env.DB.prepare("INSERT INTO learning_profiles(user_id,profile_json,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET profile_json=excluded.profile_json,updated_at=excluded.updated_at").bind(user.id,JSON.stringify(p).slice(0,20000),now).run();return json({saved:true,updatedAt:now});
+ const existingProfile=await env.DB.prepare("SELECT profile_json FROM learning_profiles WHERE user_id=?").bind(user.id).first();let mergedProfile={};try{mergedProfile=existingProfile?JSON.parse(existingProfile.profile_json):{};}catch{}mergedProfile={...mergedProfile,...p};const now=new Date().toISOString();await env.DB.prepare("INSERT INTO learning_profiles(user_id,profile_json,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET profile_json=excluded.profile_json,updated_at=excluded.updated_at").bind(user.id,JSON.stringify(mergedProfile).slice(0,20000),now).run();return json({saved:true,updatedAt:now,profile:mergedProfile});
 }
 if(u.pathname==="/api/learning/assessment/generate"){
  const user=await auth(req,env.DB);if(!user)return json({error:"Please sign in again."},401);
