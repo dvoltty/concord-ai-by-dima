@@ -1,0 +1,14 @@
+/* CONCORD premium response + language tools */
+.message-actions{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 12px 4px}
+.message-actions button{border:1px solid var(--line,#26344d);background:transparent;color:inherit;border-radius:9px;padding:6px 10px;font-size:11px;cursor:pointer;transition:background .16s,border-color .16s}
+.message-actions button:hover,.message-actions button:focus-visible{background:#1a73e81a;border-color:#3978f6;outline:2px solid transparent}
+.message-actions button[aria-pressed=true]{background:#1a73e822;color:#70a5ff;border-color:#3978f6}
+.concord-language-panel{max-width:900px;margin:18px auto;padding:22px;border:1px solid var(--line,#26344d);border-radius:18px;background:var(--white,#111a2d);color:inherit}
+.concord-language-panel h2{margin:0 0 8px}.concord-language-panel p{color:var(--muted,#a6b2c8);font-size:13px;line-height:1.6}
+.concord-language-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.concord-language-panel textarea,.concord-language-panel select,.concord-language-panel input{width:100%;padding:12px;border:1px solid var(--line,#344665);border-radius:10px;background:transparent;color:inherit}
+.concord-language-panel textarea{min-height:120px;resize:vertical}
+.concord-language-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.concord-language-result{white-space:pre-wrap;line-height:1.7;padding:14px;border-radius:12px;background:#3978f612;margin-top:12px;min-height:55px}
+.concord-practice-status{font-size:12px;color:var(--muted,#a6b2c8);margin-top:9px}
+@media(max-width:600px){.concord-language-grid{grid-template-columns:1fr}.message-actions button{padding:7px 9px}}
