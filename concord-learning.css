@@ -1,1 +1,9 @@
 .message-actions{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 12px 4px}.message-actions button{width:44px;height:44px;min-width:44px;padding:0;display:inline-grid;place-items:center;border:1px solid transparent;border-radius:10px;background:transparent;color:#4b8ee8;font-size:0;cursor:pointer}.message-actions button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.message-actions button:hover,.message-actions button:focus-visible{background:#1a73e81a;border-color:#70a8ef;outline:2px solid transparent}.message-actions button[aria-pressed=true]{background:#1a73e822;color:#1a73e8;border-color:#3978f6}
+.dict-pron{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.concord-dict-speaker{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid #3978f6;border-radius:50%;background:transparent;color:#3978f6;vertical-align:middle}
+.concord-dict-speaker svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.concord-dict-context-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.concord-dict-context-actions button{border:1px solid #c9d9f3;border-radius:999px;background:#fff;color:#2459a7;padding:7px 11px;font-size:11px;font-weight:650}
+.concord-dict-context-actions button:hover,.concord-dict-context-actions button:focus-visible{background:#edf4ff;outline:2px solid #8bb7f8;outline-offset:1px}
+#explanationLevel,#explanationOverride{max-width:140px;font-size:11px}
+@media(max-width:620px){.concord-dict-context-actions button{padding:8px 10px}#explanationLevel,#explanationOverride{max-width:118px}}
