@@ -37,4 +37,46 @@ function chatHTML(){return '<div class="chat-shell"><div class="chat-head"><div>
 function renderMessages(){const box=$("#messages");if(!box)return;box.innerHTML=activeChat.length?activeChat.map(m=>'<div class="msg '+(m.role==="user"?"user":"ai")+'"><div class="msg-meta">'+(m.role==="user"?"YOU":"CONCORD AI")+'</div>'+escapeHTML(m.content)+'</div>').join(""):'<div class="msg ai"><div class="msg-meta">CONCORD AI</div>Hello! 👋 I’m ready to help you learn. Ask me to explain a topic, solve a problem step by step or prepare a practice question. The live AI connection is being configured.</div>';box.scrollTop=box.scrollHeight}
 async function sendMessage(e){e.preventDefault();const input=$("#chatInput"),text=input.value.trim();if(!text)return;input.value="";activeChat.push({role:"user",content:text});renderMessages();const box=$("#messages"),typing=document.createElement("div");typing.className="typing";typing.textContent="CONCORD is preparing a response…";box.appendChild(typing);box.scrollTop=box.scrollHeight;$("#sendBtn").disabled=true;try{const token=sessionStorage.getItem("concord_token");const res=await fetch(API_BASE+"/chat",{method:"POST",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify({message:text,history:activeChat.slice(-12)})});if(!res.ok){let err={};try{err=await res.json()}catch{}throw new Error(err.error||"The live AI service is not connected yet. Your question is shown in this chat; please try again after setup.")}const data=await res.json();if(!data.answer)throw new Error("No answer was returned. Please try again.");activeChat.push({role:"assistant",content:data.answer});}catch(err){activeChat.push({role:"assistant",content:"I received your question, but I can’t reach the live AI service yet.\n\n"+err.message+"\n\nYour chat interface is ready. The secure AI backend still needs to be connected."})}finally{typing.remove();$("#sendBtn").disabled=false;renderMessages();const title=activeChat.find(m=>m.role==="user")?.content||"New conversation";const found=conversations.find(c=>c.id===window.currentConversationId);if(found)found.messages=activeChat.slice();else{window.currentConversationId=Date.now();conversations.push({id:window.currentConversationId,title:title.slice(0,55),messages:activeChat.slice()})}}}
 show("home");
-</script></body></html>
+</script><script>
+/* Browser-only preview adapter. Replace with the authenticated API when deployed. */
+(function(){
+ const realFetch=window.fetch.bind(window);
+ async function digest(password,salt){
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new Uint8Array(salt),iterations:100000,hash:"SHA-256"},key,256);
+  return Array.from(new Uint8Array(bits),x=>x.toString(16).padStart(2,"0")).join("");
+ }
+ function reply(data,status){return new Response(JSON.stringify(data),{status:status||200,headers:{"Content-Type":"application/json"}})}
+ function sampleAnswer(q){
+  const s=q.toLowerCase();
+  if(s.includes("photosynthesis"))return "Photosynthesis is how green plants make food using light energy.\n\n1. Chlorophyll absorbs sunlight.\n2. Roots absorb water and leaves take in carbon dioxide.\n3. Light energy helps the plant make glucose.\n4. Oxygen is released.\n\nWord equation: carbon dioxide + water → glucose + oxygen (with light and chlorophyll).";
+  if(s.includes("jamb")||s.includes("practice question"))return "Sample JAMB-style Biology question:\n\nWhich organelle is mainly responsible for releasing energy during aerobic respiration?\nA. Ribosome\nB. Mitochondrion\nC. Golgi body\nD. Vacuole\n\nCorrect answer: B. Mitochondrion. It is the main site of aerobic respiration and ATP production.";
+  if(s.includes("study plan")||s.includes("revision plan"))return "A simple 7-day revision plan:\n\n1. List your topics and weak areas.\n2. Revise one topic and make short notes.\n3. Practise topic-based questions.\n4. Review another topic.\n5. Attempt timed past questions.\n6. Mark your work and revisit mistakes.\n7. Take a short mock test and review your progress.\n\nTell me your subjects and exam date to tailor this plan.";
+  if(/2\s*\+\s*2/.test(s))return "2 + 2 = 4. Adding two units to another two units gives four units.";
+  return "Let's work through this carefully.\n\n1. Identify the main concept in the question.\n2. Write down the facts or information given.\n3. Apply the relevant rule, formula or principle.\n4. Check that the result answers what was asked.\n\nPlease share the full question or tell me the subject and topic so I can give a more specific explanation.";
+ }
+ window.fetch=async function(input,init){
+  const url=typeof input==="string"?input:input.url;
+  if(!url||!url.includes("/api/"))return realFetch(input,init);
+  let body={};try{body=JSON.parse(init&&init.body||"{}")}catch{}
+  const users=JSON.parse(localStorage.getItem("concord_preview_users")||"[]");
+  if(url.endsWith("/auth/signup")){
+   const email=String(body.email||"").trim().toLowerCase();
+   if(users.some(u=>u.email===email))return reply({error:"An account with this email already exists in this browser."},409);
+   const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)));
+   const user={id:"preview-"+Date.now(),name:String(body.name||"Student"),email,focus:String(body.focus||"Secondary school"),salt,hash:await digest(String(body.password||""),salt)};
+   users.push(user);localStorage.setItem("concord_preview_users",JSON.stringify(users));
+   return reply({token:"preview-session",user:{id:user.id,name:user.name,email:user.email,focus:user.focus}});
+  }
+  if(url.endsWith("/auth/login")){
+   const email=String(body.email||"").trim().toLowerCase(),user=users.find(u=>u.email===email);
+   if(!user||await digest(String(body.password||""),user.salt)!==user.hash)return reply({error:"Email or password is incorrect."},401);
+   return reply({token:"preview-session",user:{id:user.id,name:user.name,email:user.email,focus:user.focus}});
+  }
+  if(url.endsWith("/auth/forgot-password"))return reply({error:"Password recovery will be enabled when the secure email service is connected."},503);
+  if(url.endsWith("/chat"))return reply({answer:sampleAnswer(String(body.message||""))+"\n\n— Preview response: this is a sample built-in response, not a live AI-generated answer.",conversationId:body.conversationId||("preview-chat-"+Date.now())});
+  return reply({error:"Preview API route not found."},404);
+ };
+})();
+</script>
+</body></html>
