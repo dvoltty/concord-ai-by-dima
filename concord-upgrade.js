@@ -35,11 +35,11 @@ document.addEventListener("click",async e=>{
    localStorage.setItem("concord_saved_"+(conversation()||"new")+"_"+index,existing?"":"1");
   }
   if(action==="regenerate"){
-   const previous=activeChat.slice(0,index).reverse().find(x=>x.role==="user");
-   if(!previous)throw new Error("The original question could not be found.");
-   activeChat=activeChat.slice(0,index);renderMessages();
-   messageQueue.push({prompt:previous.content,image:null,level:document.querySelector("#explanationLevel")?.value||"examination-focused"});
-   processMessageQueue();
+   if(!conversation())throw new Error("Save this conversation before regenerating its response.");
+   const originalLabel=b.dataset.tooltip;b.dataset.tooltip="Regenerating…";
+   const result=await call("/chat/regenerate",{conversationId:conversation(),messageIndex:index,level:document.querySelector("#explanationLevel")?.value||"examination-focused"});
+   if(!Array.isArray(activeChat)||!activeChat[index]||activeChat[index].role!=="assistant")throw new Error("The response view changed. Reopen the conversation to see the updated answer.");
+   activeChat[index].content=result.answer;renderMessages();toast("Response regenerated.");
   }
   if(action==="read"){if(!("speechSynthesis"in window))throw new Error("Read aloud is unavailable in this browser.");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(answer);u.rate=1;speechSynthesis.speak(u);}
   if(action==="share"){if(navigator.share)await navigator.share({title:"CONCORD AI response",text:answer});else{await navigator.clipboard.writeText(answer);toast("Response copied for sharing.");}}
