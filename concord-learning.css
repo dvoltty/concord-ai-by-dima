@@ -7,3 +7,6 @@
 .concord-dict-context-actions button:hover,.concord-dict-context-actions button:focus-visible{background:#edf4ff;outline:2px solid #8bb7f8;outline-offset:1px}
 #explanationLevel,#explanationOverride{max-width:140px;font-size:11px}
 @media(max-width:620px){.concord-dict-context-actions button{padding:8px 10px}#explanationLevel,#explanationOverride{max-width:118px}}
+
+.concord-dict-speaker.is-playing{background:#eaf2ff;box-shadow:0 0 0 4px #3978f622;animation:concord-speaker-pulse 1.4s ease-in-out infinite}
+@keyframes concord-speaker-pulse{0%,100%{box-shadow:0 0 0 2px #3978f622}50%{box-shadow:0 0 0 6px #3978f610}}
