@@ -3,12 +3,13 @@ const API=window.CONCORD_API_BASE||"https://concord-ai-api.dvoltty.workers.dev/a
 const token=()=>sessionStorage.getItem("concord_token")||"";
 const call=async(path,body={})=>{const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token()},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"The request could not be completed.");return d};
 const toast=m=>{if(typeof window.toast==="function")window.toast(m);else{let n=document.getElementById("toast");if(n){n.textContent=m;n.classList.remove("hidden");setTimeout(()=>n.classList.add("hidden"),2600);}}};
-const getAnswer=i=>document.querySelectorAll("#messages .message-row .msg.ai")[Math.floor(i/2)]?.innerText||"";
+const extractResponseText=el=>{if(!el)return"";const copy=el.cloneNode(true);copy.querySelector(".msg-meta")?.remove();return copy.innerText.trim();};
+const getAnswer=i=>extractResponseText(document.querySelectorAll("#messages .message-row .msg.ai")[Math.floor(i/2)]);
 const conversation=()=>window.currentConversationId||null;
 document.addEventListener("click",async e=>{
  const b=e.target.closest("[data-msg-action]");if(!b)return;
  const action=b.dataset.msgAction,index=Number(b.dataset.index),row=b.closest(".message-row");
- const answer=row?.querySelector(".msg.ai")?.innerText||"";
+ const answer=extractResponseText(row?.querySelector(".msg.ai"))||"";
  if(!answer||!["copy","like","dislike","save","regenerate","read","share","report","note","flashcards","quiz","simple","detail"].includes(action))return;
  e.preventDefault();e.stopImmediatePropagation();
  b.disabled=true;
@@ -72,7 +73,7 @@ async function syncResponseToolbar(){
   const saved=data.responses||[];
   rows.forEach(row=>{
    const button=row.querySelector('[data-msg-action="save"]'),ai=row.querySelector(".msg.ai");if(!button||!ai)return;
-   const index=Number(button.dataset.index),exists=saved.some(item=>String(item.conversation_id||"")===String(cid)&&item.content===ai.innerText);
+   const index=Number(button.dataset.index),exists=saved.some(item=>String(item.conversation_id||"")===String(cid)&&item.content===extractResponseText(ai));
    button.setAttribute("aria-pressed",String(exists));
    localStorage.setItem("concord_saved_"+cid+"_"+index,exists?"1":"");
   });
