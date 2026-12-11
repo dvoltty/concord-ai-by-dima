@@ -21,9 +21,10 @@ document.addEventListener("click",async e=>{
    toast("Copied");
   }
   if(action==="like"||action==="dislike"){
-   await call("/responses/feedback",{conversationId:conversation(),messageIndex:index,rating:action,reason:""});
-   localStorage.setItem("concord_feedback_"+(conversation()||"new")+"_"+index,action);
-   row.querySelectorAll('[data-msg-action="like"],[data-msg-action="dislike"]').forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.msgAction===action)));
+   const feedbackKey="concord_feedback_"+(conversation()||"new")+"_"+index,wasSelected=b.getAttribute("aria-pressed")==="true",rating=wasSelected?"none":action;
+   await call("/responses/feedback",{conversationId:conversation(),messageIndex:index,rating,reason:""});
+   if(wasSelected)localStorage.removeItem(feedbackKey);else localStorage.setItem(feedbackKey,action);
+   row.querySelectorAll('[data-msg-action="like"],[data-msg-action="dislike"]').forEach(x=>x.setAttribute("aria-pressed",String(!wasSelected&&x.dataset.msgAction===action)));
    toast("Thank you for your feedback.");
   }
   if(action==="save"){
@@ -71,10 +72,13 @@ async function syncResponseToolbar(){
  try{
   const data=await call("/responses/list",{});
   const saved=data.responses||[];
+  const feedbackData=await call("/responses/feedback/list",{conversationId:cid});
+  const feedbackMap=new Map((feedbackData.feedback||[]).map(x=>[Number(x.message_index),x.rating]));
   rows.forEach(row=>{
    const button=row.querySelector('[data-msg-action="save"]'),ai=row.querySelector(".msg.ai");if(!button||!ai)return;
-   const index=Number(button.dataset.index),exists=saved.some(item=>String(item.conversation_id||"")===String(cid)&&item.content===extractResponseText(ai));
+   const index=Number(button.dataset.index),exists=saved.some(item=>String(item.conversation_id||"")===String(cid)&&item.content===extractResponseText(ai)),rating=feedbackMap.get(index);
    button.setAttribute("aria-pressed",String(exists));
+   row.querySelectorAll('[data-msg-action="like"],[data-msg-action="dislike"]').forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.msgAction===rating)));
    localStorage.setItem("concord_saved_"+cid+"_"+index,exists?"1":"");
   });
   concordSavedSyncKey=syncKey;
