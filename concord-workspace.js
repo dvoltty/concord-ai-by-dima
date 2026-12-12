@@ -106,7 +106,7 @@ function syncNavigation(view){
  const activeId=currentFits?current:(defaults[view]||"new-chat");
  if(!currentFits)localStorage.setItem("concord_workspace_active_nav",activeId);
  side.querySelectorAll(".ca-nav-item[data-nav-id]").forEach(b=>b.classList.toggle("active",b.dataset.navId===activeId));
- const groupKey=currentFits?(currentEl.dataset.navGroup||routeGroup):(side.querySelector('[data-nav-id="'+activeId+'"]')?.dataset.navGroup||routeGroup);
+ const savedGroup=localStorage.getItem("concord_workspace_expanded_group");const groupKey=currentFits?(savedGroup||currentEl.dataset.navGroup||routeGroup):(side.querySelector('[data-nav-id="'+activeId+'"]')?.dataset.navGroup||routeGroup);
  localStorage.setItem("concord_workspace_expanded_group",groupKey);
  side.querySelectorAll(".ca-nav-group").forEach(g=>{const open=g.dataset.navGroup===groupKey;g.classList.toggle("is-collapsed",!open);g.querySelector(".ca-nav-heading")?.setAttribute("aria-expanded",String(open));});
 }
