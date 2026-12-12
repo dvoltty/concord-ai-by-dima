@@ -183,26 +183,27 @@ async function openConversation(id){try{const data=await accountApi("/conversati
 async function restoreSession(){const token=sessionStorage.getItem("concord_token");if(!token){show("home");return}try{const data=await accountApi("/auth/me",{});currentUser=data.user;$("#topUser").textContent=data.user.name||data.user.email;await loadConversations();show("dashboard")}catch(e){sessionStorage.removeItem("concord_token");show("home")}}
 async function submitAuth(e){
  e.preventDefault();
+ const mode=currentView;
  const form=$("#authForm"),message=$("#authMessage"),submit=form?.querySelector('button[type="submit"]');
  if(!form||!message)return;
- if(currentView==="forgot"){message.className="notice";message.textContent="Automated password reset is not enabled yet. Please use DIMA ONE account recovery or contact DIMA support.";return;}
+ if(mode==="forgot"){message.className="notice";message.textContent="Automated password reset is not enabled yet. Please use DIMA ONE account recovery or contact DIMA support.";return;}
  const name=$("#authName")?.value.trim()||"";
  const email=$("#authEmail")?.value.trim().toLowerCase()||"";
  const password=$("#authPassword")?.value||"";
  const focus=$("#authFocus")?.value||"Secondary school";
  if(!email||!password||(currentView==="signup"&&!name)){message.className="error";message.textContent="Please complete all required fields.";return;}
- if(currentView==="signup"&&password.length<8){message.className="error";message.textContent="Your password must contain at least 8 characters.";return;}
+ if(mode==="signup"&&password.length<8){message.className="error";message.textContent="Your password must contain at least 8 characters.";return;}
  if(submit){submit.disabled=true;submit.dataset.originalText=submit.textContent;submit.textContent=currentView==="signup"?"Creating account…":"Signing in…";}
  message.className="";message.textContent="";
  try{
-  const data=await api(currentView==="signup"?"/auth/signup":"/auth/login",currentView==="signup"?{name,email,password,focus}:{email,password});
+  const data=await api(mode==="signup"?"/auth/signup":"/auth/login",mode==="signup"?{name,email,password,focus}:{email,password});
   if(!data.token||!data.user)throw new Error("The account service returned an incomplete response. Please try again.");
   sessionStorage.setItem("concord_token",data.token);
   currentUser=data.user;
   $("#topUser").textContent=data.user.name||data.user.email;
   await loadConversations();
   show("dashboard");
-  toast(currentView==="signup"?"Your CONCORD AI account has been created.":"Welcome back to CONCORD AI.");
+  toast(mode==="signup"?"Your CONCORD AI account has been created.":"Welcome back to CONCORD AI.");
  }catch(err){
   message.className="error";
   message.textContent=err.message||"We couldn't complete your request. Please try again.";
