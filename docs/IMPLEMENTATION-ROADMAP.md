@@ -48,5 +48,26 @@ This roadmap translates the approved master specification into deliverable incre
 - Institutional accounts and reporting.
 - Security, privacy, load and accessibility hardening.
 
+## Delivered increment — VNext foundation (2026-12-12)
+- Added a premium midnight-indigo / violet visual layer for the authenticated learning workspace, including responsive productivity modal layouts and reduced-motion support.
+- Added an intelligence-mode selector and passed the selected mode to the existing server-side tutor prompt. Modes guide the assistant; they do not imply separate model deployments or live web browsing.
+- Added authenticated D1-backed Notes and Tasks storage, scoped to the signed-in account.
+- Added a scientific calculator with a restricted expression parser (no dynamic code evaluation) and a Pomodoro focus timer.
+- Added Markdown/TXT conversation export and browser print.
+- Added appearance choices and a DIMA ecosystem link switcher.
+- Preserved the existing users, sessions, conversations, messages, provider secrets, D1 binding and Workers AI binding.
+- Deployed the updated Worker. GitHub Pages deployment is being tracked separately; a real signed-in smoke test is still required.
+
+## Remaining work from the master specification
+- Conversation pinning, folders, rename/delete/archive, full-text chat search and secure share-link management.
+- Real PDF export, file/document ingestion beyond existing image support, uploads library and secure storage.
+- Verified/licensed exam question bank, CBT attempt engine and progress analytics.
+- Multi-source web research with real retrieval and citations; the current Deep Research mode is guidance only and does not browse the web.
+- Voice conversation, voice selection and playback controls beyond browser speech APIs already present in the language centre.
+- Cross-device profile/personalization controls, notifications, classroom roles and full role-based admin.
+- Email verification and password recovery after an authenticated email-delivery workflow is configured and tested.
+- Provider/model selector with explicit per-model routing and measured context/usage metadata.
+- End-to-end tests across account creation, DIMA ONE SSO, chat history, uploads, tools and mobile browsers.
+
 ## Current implementation boundary
 The existing repository is a lightweight HTML/CSS/JavaScript frontend with a Cloudflare Worker and D1, not a Next.js/PostgreSQL application. Continue on this working stack for the first increments unless a deliberate migration is approved. Do not claim features such as payments, voice, classrooms, verified past-question archives or admin management are live until their integrations and workflows exist.
