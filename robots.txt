@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dvoltty.github.io/concord-ai-by-dima/sitemap.xml
