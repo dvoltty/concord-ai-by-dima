@@ -126,7 +126,7 @@ async function messageAction(e){
 function globalActions(){
  document.addEventListener("click",messageAction,true);
  document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-prompt]");if(b){document.body.classList.remove("mobile-sidebar-open");}
+  const b=e.target.closest("[data-prompt]");if(b){document.body.classList.remove("mobile-sidebar-open");if(typeof currentUser==="undefined"||!currentUser){e.preventDefault();if(typeof show==="function")show("signup");}}
   const item=e.target.closest("[data-open-conversation]");if(item&&typeof openConversation==="function"){e.preventDefault();openConversation(item.dataset.openConversation);}
   if(e.target.closest("#sidebarOverlay"))document.body.classList.remove("mobile-sidebar-open");
   if(e.target.closest(".app .sidebar [data-view],.app .sidebar [data-prompt]"))document.body.classList.remove("mobile-sidebar-open");
