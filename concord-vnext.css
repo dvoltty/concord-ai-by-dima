@@ -1,0 +1,50 @@
+:root{--ca-bg:#080d1d;--ca-panel:#101a31;--ca-line:#263554;--ca-text:#f5f6ff;--ca-muted:#9ba9c5;--ca-accent:#8b5cf6}
+body:not(.light-theme){background:var(--ca-bg)!important;color:var(--ca-text)!important}
+body:not(.light-theme) .topbar{background:#080d1df2!important;color:#f5f6ff!important;border-bottom:1px solid var(--ca-line)!important;backdrop-filter:blur(18px)}
+body:not(.light-theme) .app,body:not(.light-theme) .mainpanel,body:not(.light-theme) .chat-shell{background:var(--ca-bg)!important;color:var(--ca-text)!important}
+body:not(.light-theme) .sidebar{background:#0b1327!important;border-color:var(--ca-line)!important}
+body:not(.light-theme) .side-link{color:#aebbd5!important;border-radius:12px!important;transition:background .2s,color .2s,transform .2s}
+body:not(.light-theme) .side-link:hover,body:not(.light-theme) .side-link.active{background:linear-gradient(100deg,#5426c733,#2684ff22)!important;color:#fff!important;box-shadow:inset 2px 0 var(--ca-accent)}
+body:not(.light-theme) .chat-head,body:not(.light-theme) .chat-compose{background:#0b1327!important;border-color:var(--ca-line)!important}
+body:not(.light-theme) .chat-messages{background:radial-gradient(ellipse at 50% 0%,#5426c712,transparent 58%),var(--ca-bg)!important}
+body:not(.light-theme) .msg.ai,body:not(.light-theme) .panel,body:not(.light-theme) .stat,body:not(.light-theme) .feature,body:not(.light-theme) .auth-card{background:linear-gradient(145deg,#121d35ee,#0d172bee)!important;color:var(--ca-text)!important;border:1px solid var(--ca-line)!important;box-shadow:0 18px 48px #0003}
+body:not(.light-theme) .msg.user{background:linear-gradient(120deg,#5426c7,#285fc9)!important;color:#fff!important}
+body:not(.light-theme) .compose-row{background:#101a31;border-color:#344363;box-shadow:0 8px 35px #0004}
+body:not(.light-theme) .compose-row textarea,body:not(.light-theme) input,body:not(.light-theme) select,body:not(.light-theme) textarea{color:var(--ca-text);background:#0b1428;border-color:#2c3b5b}
+body:not(.light-theme) .btn-orange,body:not(.light-theme) .send-button{background:linear-gradient(120deg,#7c3aed,#2563eb)!important;box-shadow:0 8px 24px #5426c744}
+#concordVNextToolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 22px 10px}
+#concordVNextToolbar select,#concordVNextToolbar button{border:1px solid var(--ca-line);border-radius:12px;padding:9px 12px;background:var(--ca-panel);color:var(--ca-text);font-size:12px}
+#concordVNextToolbar label{font-size:11px;color:var(--ca-muted);display:flex;gap:7px;align-items:center}
+.concord-vnext-modal{position:fixed;inset:0;z-index:100020;background:#020617c9;backdrop-filter:blur(12px);display:grid;place-items:center;padding:16px;animation:caFade .18s ease}
+.concord-vnext-card{width:min(920px,100%);max-height:min(88vh,900px);overflow:auto;background:#0e1830;color:#f5f6ff;border:1px solid #344364;border-radius:24px;box-shadow:0 28px 100px #0009;padding:22px}
+.concord-vnext-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.concord-vnext-head h2{font-size:20px;margin:0;letter-spacing:-.04em}
+.concord-vnext-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 18px}
+.concord-vnext-tabs button,.concord-vnext-action{border:1px solid #344364;background:#152342;color:#dce6ff;border-radius:12px;padding:9px 13px;font-size:12px;font-weight:750}
+.concord-vnext-tabs button.active{background:linear-gradient(120deg,#5426c7,#2468d8);border-color:transparent;color:white}
+.concord-vnext-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.concord-vnext-field{display:grid;gap:7px;margin:10px 0}
+.concord-vnext-field label{font-size:11px;color:#aab8d2;font-weight:750}
+.concord-vnext-field input,.concord-vnext-field textarea{width:100%;border:1px solid #344364;background:#091329;color:#f5f6ff;border-radius:12px;padding:12px;outline:none}
+.concord-vnext-field textarea{min-height:110px;resize:vertical}
+.concord-vnext-item{border:1px solid #2b3b5e;border-radius:15px;padding:14px;margin:9px 0;background:#121f3b}
+.concord-vnext-item p{white-space:pre-wrap;color:#c4cee3;font-size:13px;line-height:1.65}
+.concord-vnext-item button{margin:3px}
+.concord-vnext-result{padding:14px;border-radius:14px;background:#172747;color:#fff;min-height:54px;overflow-wrap:anywhere}
+.concord-vnext-muted{color:#9ba9c5;font-size:12px;line-height:1.65}
+.concord-vnext-close{border:0;background:#1b2945;color:white;border-radius:50%;width:38px;height:38px;font-size:20px}
+.concord-vnext-pill{display:inline-flex;padding:6px 10px;border:1px solid #46547b;border-radius:999px;color:#c9d7ff;font-size:10px;letter-spacing:.08em}
+.concord-vnext-brand{display:flex;align-items:center;gap:10px}
+.concord-vnext-brand img{width:32px;height:38px;object-fit:contain;background:white;border-radius:9px;padding:2px}
+.concord-vnext-export{border:1px solid var(--ca-line);border-radius:10px;padding:8px 10px;background:var(--ca-panel);color:var(--ca-text);font-size:11px}
+.concord-vnext-ecosystem{display:flex;flex-wrap:wrap;gap:8px}
+.concord-vnext-ecosystem a{padding:9px 12px;border:1px solid #344364;border-radius:11px;background:#14213e;color:#dce6ff;font-size:12px}
+body.ca-theme-purple{--ca-accent:#a855f7;--ca-bg:#110b20;--ca-panel:#211432;--ca-line:#4a3262}
+body.ca-theme-ocean{--ca-accent:#06b6d4;--ca-bg:#061722;--ca-panel:#0c2637;--ca-line:#1d5266}
+body.ca-theme-black{--ca-accent:#fff;--ca-bg:#050509;--ca-panel:#111;--ca-line:#303030}
+body.ca-theme-glass{--ca-accent:#8b5cf6;--ca-bg:#0b1020;--ca-panel:#17223bcc;--ca-line:#56658a}
+body.ca-theme-whiteviolet{--ca-accent:#7c3aed;--ca-bg:#f7f5ff;--ca-panel:#fff;--ca-line:#ded7f4}
+body.ca-theme-light{--ca-accent:#2563eb;--ca-bg:#f4f7ff;--ca-panel:#fff;--ca-line:#dce3f0}
+@keyframes caFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){.concord-vnext-card{padding:16px;border-radius:18px}.concord-vnext-grid{grid-template-columns:1fr}#concordVNextToolbar{margin:0 10px 8px}#concordVNextToolbar label{width:100%}.concord-vnext-head h2{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.concord-vnext-modal,*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
