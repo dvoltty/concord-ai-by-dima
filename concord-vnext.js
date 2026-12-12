@@ -6,7 +6,7 @@ const toast=m=>window.toast?window.toast(m):console.info(m);
 const modes=[["general","General Assistant"],["deep-research","Deep Research · no live web search"],["study","Study Mode"],["exam","Exam Preparation"],["math","Mathematics Solver"],["physics","Physics Solver"],["chemistry","Chemistry Solver"],["biology","Biology Assistant"],["english","English Language Assistant"],["coding","Coding Assistant"],["writing","Writing Assistant"],["academic","Academic Research · no fabricated citations"],["creative","Creative Assistant"],["professional","Professional Assistant"],["business","Business Assistant"],["teacher","Teacher Mode"],["quiz","Quiz Master"],["document","Document Analyst"]];
 let activeModal=null;
 function evaluateExpression(source){
- const tokens=[];const re=/\\s*(?:(\\d+(?:\\.\\d*)?|\\.\\d+)|([A-Za-z]+)|([()+\\-*/%^]))/y;let at=0;
+ const tokens=[];const re=/\s*(?:(\d+(?:\.\d*)?|\.\d+)|([A-Za-z]+)|([()+*/%^-]))/y;let at=0;
  while(at<source.length){re.lastIndex=at;const m=re.exec(source);if(!m)throw Error("Invalid character near "+source.slice(at,at+12));tokens.push(m[1]!==undefined?{type:"num",value:Number(m[1])}:m[2]?{type:"name",value:m[2]}:{type:m[3],value:m[3]});at=re.lastIndex;}
  let i=0;const peek=()=>tokens[i],take=()=>tokens[i++],need=t=>{if(peek()?.type!==t)throw Error("Expected "+t);return take();};
  const funcs={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sqrt:Math.sqrt,log:Math.log,log10:Math.log10,abs:Math.abs,ceil:Math.ceil,floor:Math.floor,round:Math.round};
