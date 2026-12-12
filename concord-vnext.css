@@ -48,3 +48,38 @@ body.ca-theme-light{--ca-accent:#2563eb;--ca-bg:#f4f7ff;--ca-panel:#fff;--ca-lin
 @keyframes caFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:650px){.concord-vnext-card{padding:16px;border-radius:18px}.concord-vnext-grid{grid-template-columns:1fr}#concordVNextToolbar{margin:0 10px 8px}#concordVNextToolbar label{width:100%}.concord-vnext-head h2{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.concord-vnext-modal,*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* CONCORD workspace interaction layer */
+#concordVNextToolbar{position:sticky;top:76px;z-index:4;padding:10px 0;background:color-mix(in srgb,var(--ca-bg) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--ca-line)}
+#concordVNextToolbar button{cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+#concordVNextToolbar button:hover,.concord-vnext-action:hover{transform:translateY(-1px);border-color:#6595f1}
+#concordVNextToolbar label{display:inline-flex;align-items:center;gap:7px;color:var(--ca-muted);font-size:10px;font-weight:800;letter-spacing:.04em}
+#concordVNextToolbar select{max-width:230px}
+.concord-vnext-item button:disabled{opacity:.45;cursor:not-allowed}
+.concord-vnext-item small{display:inline-block;margin:3px 0 8px}
+.concord-vnext-content{overflow-wrap:anywhere}
+.concord-vnext-content input,.concord-vnext-content textarea{max-width:100%}
+.message-actions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 18px}
+.message-actions button{border:1px solid var(--ca-line);background:var(--ca-panel);color:var(--ca-text);border-radius:9px;padding:7px 10px;font-size:11px;min-height:32px}
+.message-actions button:hover{border-color:var(--ca-accent);background:color-mix(in srgb,var(--ca-accent) 12%,var(--ca-panel))}
+.sidebar .side-link{min-height:40px;text-align:left}
+.sidebar .side-link:focus-visible,.message-actions button:focus-visible,.concord-vnext-action:focus-visible{outline:2px solid #69a1ff;outline-offset:2px}
+.concord-vnext-modal{overscroll-behavior:contain}
+.concord-vnext-card{max-height:min(88vh,900px);overflow:auto}
+.concord-vnext-item{overflow-wrap:anywhere}
+.concord-vnext-item>div{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:850px){
+ #concordVNextToolbar{position:relative;top:auto;margin:0 10px 10px;padding:8px 0}
+ #concordVNextToolbar label{width:100%;justify-content:space-between}
+ #concordVNextToolbar select{max-width:68vw}
+ #concordVNextToolbar button{flex:1 1 auto;min-height:38px}
+ .message-actions{gap:5px}
+ .message-actions button{min-height:38px;padding:8px 11px}
+ .concord-vnext-card{width:min(100%,720px);max-height:calc(100dvh - 24px);overflow:auto}
+}
+@media(max-width:420px){
+ #concordVNextToolbar{gap:6px}
+ #concordVNextToolbar button{font-size:10px;padding:8px 7px}
+ .message-actions button{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#concordVNextToolbar button:hover,.concord-vnext-action:hover{transform:none}}
