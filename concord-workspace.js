@@ -154,20 +154,27 @@ function installConversationViewport(app,side,main,view){
  if(!document.getElementById("concord-viewport-repair")){
   const css=document.createElement("style");css.id="concord-viewport-repair";
   css.textContent=`
-   #appPage .app{height:calc(100dvh - 62px)!important;min-height:0!important;overflow:hidden!important;grid-template-rows:62px minmax(0,1fr)!important}
+   #appPage{height:100dvh!important;min-height:0!important;overflow:hidden!important}
+    #appPage .app{height:100dvh!important;min-height:0!important;overflow:hidden!important;grid-template-rows:62px minmax(0,1fr)!important}
    #appPage .app>.ca-app-header{grid-column:1/-1!important;grid-row:1!important;position:relative!important;top:auto!important;min-width:0;z-index:8}
    #appPage .app>.sidebar{grid-column:1!important;grid-row:2!important;align-self:stretch!important;height:auto!important;max-height:none!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;scrollbar-width:thin!important;scrollbar-color:#405577 transparent!important}
    #appPage .app>.mainpanel{grid-column:2!important;grid-row:2!important;min-width:0!important;min-height:0!important;height:100%!important;max-height:100%!important;overflow:hidden!important}
    #appPage .app .chat-shell{height:100%!important;min-height:0!important;max-height:100%!important;grid-template-rows:auto minmax(0,1fr) auto!important;overflow:hidden!important}
-   #appPage .app #messages.chat-messages{display:flex!important;min-height:0!important;height:100%!important;max-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;scroll-behavior:auto!important;overflow-anchor:auto}
+   #appPage .app #messages.chat-messages{display:flex!important;min-height:0!important;height:auto!important;max-height:none!important;flex:initial!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;scroll-behavior:auto!important;overflow-anchor:auto}
+    #appPage .app #chatForm.chat-compose{display:block!important;visibility:visible!important;position:relative!important;z-index:12!important;width:100%!important;min-height:0!important;flex:0 0 auto!important}
+    #appPage .app #chatForm .compose-row{display:flex!important;align-items:flex-end!important;min-width:0!important}
+    #appPage .app #chatForm #chatInput{display:block!important;visibility:visible!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;min-height:44px!important;max-height:180px!important;opacity:1!important}
+    #appPage .app #chatForm #sendBtn{display:inline-flex!important;visibility:visible!important;flex:0 0 auto!important;min-width:74px!important;min-height:42px!important;align-items:center!important;justify-content:center!important;opacity:1!important}
    #appPage .app #chatForm.chat-compose{min-height:0!important;flex:0 0 auto!important}
    #appPage .app .ca-sidebar-nav{min-height:min-content!important;flex:0 0 auto!important}
    #appPage .app .ca-sidebar-bottom{margin-top:10px!important}
    @media(max-width:820px){
-    #appPage .app{height:calc(100dvh - 62px)!important;min-height:0!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:54px minmax(0,1fr)!important}
+    #appPage .app{height:100dvh!important;min-height:0!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:54px minmax(0,1fr)!important}
     #appPage .app>.ca-app-header{grid-row:1!important}
     #appPage .app>.mainpanel{grid-column:1!important;grid-row:2!important}
     #appPage .app>.sidebar{grid-column:1!important;grid-row:1/3!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+     #appPage .app #messages.chat-messages{height:auto!important;max-height:none!important}
+     #appPage .app #chatForm.chat-compose{display:block!important;visibility:visible!important}
     #appPage .app .chat-shell{height:100%!important;min-height:0!important}
    }
    @media(max-width:560px){#appPage .app .chat-messages{padding:14px!important}}
