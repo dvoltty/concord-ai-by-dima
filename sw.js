@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "concord-ai-main-";
-const CACHE_NAME = CACHE_PREFIX + "v2";
+const CACHE_NAME = CACHE_PREFIX + "v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./app-icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).catch(() => {}));
