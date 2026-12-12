@@ -79,6 +79,10 @@ The existing repository is a lightweight HTML/CSS/JavaScript frontend with a Clo
 - Added project management UI backed by the existing account-scoped project APIs: create, list, assign the current conversation, and delete.
 - Added a conversation manager with search, rename, pin/unpin, archive/restore, delete confirmation, open, and share actions, backed by the existing owner-scoped API.
 - Added share-link creation and revocation UI; public shared links open in a read-only view through the existing share-view endpoint.
+- Added account-scoped individual message deletion, in addition to conversation deletion.
+- Added searchable conversation history with pinned sorting, archive filtering, restore, rename and share controls.
+- Added browser speech input when the browser exposes SpeechRecognition, plus read-aloud with speechSynthesis capability checks.
+- Added unit conversion, percentage calculation, formula references, official examination-source links and scholarship-provider source links. These directories do not claim to be live news or scholarship feeds.
 - Added branded print layout for browser “Save as PDF”, Markdown/TXT export, per-message copy, and browser speech synthesis read-aloud.
 - Added optional browser speech recognition input where supported; it does not claim support on browsers without the API.
 - Updated product tagline to “Your Intelligence. Your Learning. Your Possibilities.”
@@ -87,6 +91,7 @@ The existing repository is a lightweight HTML/CSS/JavaScript frontend with a Clo
 
 ## Explicitly not yet delivered / external dependencies
 - PDF/Word document ingestion, secure file library and image generation provider integration. Current chat attachment support is image-only.
+- Dedicated live examination news and scholarship aggregation; current pages are source directories that link to official/provider websites.
 - Live web retrieval and source-backed Deep Research. Current Research mode only guides answer structure and must not invent citations.
 - Verified/licensed official JAMB, WAEC, NECO and Post-UTME question bank, CBT attempt engine and progress analytics. Existing exam page is a subject catalogue only.
 - Scholarship/news aggregation with verified providers, deadlines, publication dates and source links.
