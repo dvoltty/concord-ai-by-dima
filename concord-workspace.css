@@ -83,3 +83,15 @@ body.concord-app-active #appPage .concord-welcome-heading>h1{display:block!impor
 body.concord-app-active #appPage .concord-welcome-heading>.welcome-lead{display:block!important;width:100%!important;margin:0 auto 0!important;text-align:center!important;line-height:1.55!important}
 body.concord-app-active #appPage .concord-welcome>.welcome-copy{width:100%!important;max-width:710px!important;margin:18px auto 0!important;text-align:center!important}
 @media(max-width:560px){body.concord-app-active #appPage .concord-welcome-heading>.eyebrow{font-size:9px!important;letter-spacing:.14em!important;margin-bottom:11px!important}body.concord-app-active #appPage .concord-welcome-heading>h1{font-size:clamp(24px,7vw,29px)!important;margin-bottom:10px!important}body.concord-app-active #appPage .concord-welcome-heading>.welcome-lead{font-size:15px!important}}
+
+/* Reliable chat viewport: scroll the transcript inside its grid track and keep the composer in its own visible track. */
+body.concord-app-active #appPage{height:100dvh!important;min-height:0!important;overflow:hidden!important}
+body.concord-app-active #appPage>.app{height:100dvh!important;min-height:0!important;grid-template-rows:62px minmax(0,1fr)!important;overflow:hidden!important}
+body.concord-app-active #appPage .mainpanel{min-height:0!important;min-width:0!important;overflow:hidden!important}
+body.concord-app-active #appPage .chat-shell{height:100%!important;min-height:0!important;max-height:100%!important;grid-template-rows:auto minmax(0,1fr) auto!important;overflow:hidden!important}
+body.concord-app-active #appPage #messages.chat-messages{height:auto!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;flex:initial!important}
+body.concord-app-active #appPage #chatForm.chat-compose{display:block!important;visibility:visible!important;position:relative!important;z-index:12!important;flex:0 0 auto!important;width:100%!important;min-height:0!important}
+body.concord-app-active #appPage #chatForm .compose-row{display:flex!important;align-items:flex-end!important;min-width:0!important}
+body.concord-app-active #appPage #chatForm #chatInput{display:block!important;visibility:visible!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;min-height:44px!important;max-height:180px!important;opacity:1!important}
+body.concord-app-active #appPage #chatForm #sendBtn{display:inline-flex!important;visibility:visible!important;flex:0 0 auto!important;min-width:74px!important;min-height:42px!important;align-items:center!important;justify-content:center!important;opacity:1!important}
+@media(max-width:820px){body.concord-app-active #appPage>.app{height:100dvh!important;grid-template-rows:54px minmax(0,1fr)!important}body.concord-app-active #appPage #messages.chat-messages{height:auto!important;max-height:none!important}}
