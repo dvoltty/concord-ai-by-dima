@@ -191,9 +191,9 @@ async function submitAuth(e){
  const email=$("#authEmail")?.value.trim().toLowerCase()||"";
  const password=$("#authPassword")?.value||"";
  const focus=$("#authFocus")?.value||"Secondary school";
- if(!email||!password||(currentView==="signup"&&!name)){message.className="error";message.textContent="Please complete all required fields.";return;}
+ if(!email||!password||(mode==="signup"&&!name)){message.className="error";message.textContent="Please complete all required fields.";return;}
  if(mode==="signup"&&password.length<8){message.className="error";message.textContent="Your password must contain at least 8 characters.";return;}
- if(submit){submit.disabled=true;submit.dataset.originalText=submit.textContent;submit.textContent=currentView==="signup"?"Creating account…":"Signing in…";}
+ if(submit){submit.disabled=true;submit.dataset.originalText=submit.textContent;submit.textContent=mode==="signup"?"Creating account…":"Signing in…";}
  message.className="";message.textContent="";
  try{
   const data=await api(mode==="signup"?"/auth/signup":"/auth/login",mode==="signup"?{name,email,password,focus}:{email,password});
