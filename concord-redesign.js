@@ -18,7 +18,7 @@ function landing(){
    <div class="preview-window"><div class="preview-top"><span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span><strong>CONCORD AI WORKSPACE</strong></div>
     <div class="preview-body"><aside class="preview-side"><div class="preview-brand">CONCORD AI</div><div class="preview-nav active">＋ New chat</div><div class="preview-nav">✧ AI Tutor</div><div class="preview-nav">▤ Study mode</div><div class="preview-nav">◷ History</div><div class="preview-nav">▣ Exam centre</div></aside>
      <div class="preview-main"><div class="preview-greeting">What would you like to learn?</div><div class="preview-sub">Your Intelligence. Your Learning. Your Future.</div>
-      <div class="preview-suggestions"><div class="preview-suggestion"><b>✧ Understand a topic</b>Break down a difficult concept.</div><div class="preview-suggestion"><b>▤ Exam preparation</b>Practise with guided explanations.</div><div class="preview-suggestion"><b>∑ Solve a problem</b>Work through each calculation.</div><div class="preview-suggestion"><b>⌕ Research assistance</b>Organise ideas and evidence.</div></div>
+      <div class="preview-suggestions"><button class="preview-suggestion" type="button" data-prompt="Teach me a difficult topic step by step, using simple examples."><b>✧ Understand a topic</b>Break down a difficult concept.</button><button class="preview-suggestion" type="button" data-prompt="Help me prepare for my examination with guided explanations and clearly labelled practice questions."><b>▤ Exam preparation</b>Practise with guided explanations.</button><button class="preview-suggestion" type="button" data-prompt="Solve my problem step by step and show the calculations."><b>∑ Solve a problem</b>Work through each calculation.</button><button class="preview-suggestion" type="button" data-prompt="Help me structure research on my topic and separate verified facts from uncertainty. Do not invent citations."><b>⌕ Research assistance</b>Organise ideas and evidence.</button></div>
       <div class="preview-compose">Ask CONCORD anything… <span>↑</span></div>
      </div></div>
    </div><div class="hero-float"><strong>Learning, organised.</strong>One workspace for your ideas.</div>
@@ -80,7 +80,7 @@ function enhanceHeader(){
  const toggle=document.createElement("button");toggle.type="button";toggle.className="cd-mobile-menu";toggle.setAttribute("aria-label","Open navigation");toggle.setAttribute("aria-expanded","false");toggle.textContent="☰";toggle.addEventListener("click",()=>{const open=header.classList.toggle("mobile-nav-open");toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?"Close navigation":"Open navigation");});
  header.append(toggle);
  nav?.addEventListener("click",e=>{const drop=e.target.closest(".cd-nav-toggle");if(drop){const group=drop.closest(".cd-nav-group"),open=group.classList.toggle("open");drop.setAttribute("aria-expanded",String(open));nav.querySelectorAll(".cd-nav-group").forEach(other=>{if(other!==group){other.classList.remove("open");other.querySelector(".cd-nav-toggle")?.setAttribute("aria-expanded","false");}});return;}if(e.target.closest("a")){header.classList.remove("mobile-nav-open");toggle.setAttribute("aria-expanded","false");nav.querySelectorAll(".cd-nav-group").forEach(g=>g.classList.remove("open"));}});
- document.addEventListener("click",e=>{if(!header.contains(e.target)){header.classList.remove("mobile-nav-open");toggle.setAttribute("aria-expanded","false");}});
+ document.addEventListener("click",e=>{if(!header.contains(e.target)){header.classList.remove("mobile-nav-open");toggle.setAttribute("aria-expanded","false");header.querySelectorAll(".cd-nav-group").forEach(g=>{g.classList.remove("open");g.querySelector(".cd-nav-toggle")?.setAttribute("aria-expanded","false");});}});
 }
 function workspace(){
  const app=$("#appPage"),shell=app?.querySelector(".app");if(!shell||shell.dataset.cdReady==="1")return;shell.dataset.cdReady="1";
@@ -128,7 +128,6 @@ function globalActions(){
  document.addEventListener("click",e=>{
   const b=e.target.closest("[data-prompt]");if(b){document.body.classList.remove("mobile-sidebar-open");}
   const item=e.target.closest("[data-open-conversation]");if(item&&typeof openConversation==="function"){e.preventDefault();openConversation(item.dataset.openConversation);}
-  const nav=e.target.closest(".mobile-nav-trigger");if(nav){document.body.classList.toggle("mobile-sidebar-open");}
   if(e.target.closest("#sidebarOverlay"))document.body.classList.remove("mobile-sidebar-open");
   if(e.target.closest(".app .sidebar [data-view],.app .sidebar [data-prompt]"))document.body.classList.remove("mobile-sidebar-open");
  });
