@@ -92,7 +92,7 @@ function workspace(){
  const draw=()=>{const list=Array.isArray(conversations)?conversations:[];const q=search.value.trim().toLowerCase();const visible=list.filter(c=>!q||String(c.title||"").toLowerCase().includes(q)).slice(0,7);recents.innerHTML=visible.length?visible.map(c=>'<button type="button" class="workspace-recent" data-open-conversation="'+safe(c.id)+'" title="'+safe(c.title)+'"><span>◷</span><span>'+safe(c.title||"Untitled conversation")+'</span></button>').join(""):'<div class="workspace-recent" style="cursor:default">No matching recent chats</div>';};
  draw();search.addEventListener("input",()=>{const q=search.value.toLowerCase();side.querySelectorAll(".side-link").forEach(b=>{b.hidden=!!q&&!b.textContent.toLowerCase().includes(q)});draw();});
  search.addEventListener("keydown",e=>{if(e.key==="Escape"){search.value="";side.querySelectorAll(".side-link").forEach(b=>b.hidden=false);draw();}});
- recents.addEventListener("click",e=>{const b=e.target.closest("[data-open-conversation]");if(b&&typeof openConversation==="function"){document.body.classList.remove("mobile-sidebar-open");openConversation(b.dataset.openConversation);}});
+ 
  const trigger=main.querySelector("#sidebarOpenToggle");if(trigger){trigger.innerHTML="☰ <span>Menu</span>";trigger.setAttribute("aria-label","Open workspace navigation");}
  const header=document.createElement("div");header.className="workspace-topline";header.innerHTML='<div><strong>CONCORD AI WORKSPACE</strong><br><span>Your Intelligence. Your Learning. Your Future.</span></div><div class="workspace-top-actions"><button type="button" data-view="dashboard">Overview</button><button type="button" data-view="chat">＋ New chat</button><button type="button" id="cd-theme">◐ Appearance</button></div>';
  main.insertBefore(header,main.querySelector(".mobile-nav-trigger")?.nextSibling||main.firstChild);
@@ -101,9 +101,9 @@ function workspace(){
  const dashboard=main.querySelector(".dashboard-welcome-shell");
  const renderInsights=()=>{if(!main.querySelector(".dashboard-welcome-shell")){insights.hidden=true;return;}insights.hidden=false;const list=Array.isArray(conversations)?conversations:[];const pinned=list.filter(c=>Number(c.pinned)===1).length;const totalMessages=list.reduce((n,c)=>n+Number(c.message_count||0),0);const recent=list.slice().sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||""))).slice(0,4);insights.innerHTML='<div class="concord-dashboard-stat"><small>CONVERSATIONS</small><strong>'+list.length+'</strong></div><div class="concord-dashboard-stat"><small>MESSAGES SAVED</small><strong>'+totalMessages+'</strong></div><div class="concord-dashboard-stat"><small>PINNED CHATS</small><strong>'+pinned+'</strong></div><div class="concord-dashboard-recent"><h3>RECENT LEARNING</h3>'+(recent.length?recent.map(c=>'<button type="button" data-open-conversation="'+safe(c.id)+'"><span>'+safe(c.title||"Untitled conversation")+'</span><small>'+Number(c.message_count||0)+' messages</small></button>').join(""):'<p style="color:#92a6c5;font-size:11px;margin:0">Your recent conversations will appear here as you learn.</p>')+'</div>';};
  if(dashboard){dashboard.after(insights);renderInsights();}
- const update=()=>{draw();renderInsights();};
+ const update=()=>{draw();renderInsights();};window.__concordRefreshWorkspace=update;
  const oldLoad=window.loadConversations;
- if(typeof oldLoad==="function"&&!oldLoad.__cdWrapped){const wrapped=async function(...args){const r=await oldLoad.apply(this,args);update();return r;};wrapped.__cdWrapped=true;window.loadConversations=wrapped;}
+ if(typeof oldLoad==="function"&&!oldLoad.__cdWrapped){const wrapped=async function(...args){const r=await oldLoad.apply(this,args);window.__concordRefreshWorkspace?.();return r;};wrapped.__cdWrapped=true;window.loadConversations=wrapped;}
 }
 async function messageAction(e){
  const b=e.target.closest("[data-msg-action]");if(!b)return;
