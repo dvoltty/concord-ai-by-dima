@@ -75,11 +75,11 @@ function landing(){
 }
 function enhanceHeader(){
  const header=$(".topbar");if(!header||header.dataset.cdHeader==="1")return;header.dataset.cdHeader="1";
- const nav=header.querySelector(".toplinks");if(nav)nav.innerHTML='<a href="#product">Product</a><a href="#features">Features</a><a href="#ai-tools">AI Tools</a><a href="#learning">Learning</a><a href="#about">About</a>';
+ const nav=header.querySelector(".toplinks");if(nav)nav.innerHTML='<a href="#product">Product</a><a href="#features">Features</a><div class="cd-nav-group"><button type="button" class="cd-nav-toggle" aria-expanded="false">AI Tools⌄</button><div class="cd-nav-menu"><a href="#ai-tools">Explore AI tools</a><a href="#features">Core capabilities</a></div></div><div class="cd-nav-group"><button type="button" class="cd-nav-toggle" aria-expanded="false">Learning⌄</button><div class="cd-nav-menu"><a href="#learning">Exam preparation</a><a href="#how-it-works">How it works</a></div></div><a href="#about">About</a>';
  const brand=header.querySelector(".brand span");if(brand)brand.innerHTML='CONCORD AI<small>BY DIMA</small>';
  const toggle=document.createElement("button");toggle.type="button";toggle.className="cd-mobile-menu";toggle.setAttribute("aria-label","Open navigation");toggle.setAttribute("aria-expanded","false");toggle.textContent="☰";toggle.addEventListener("click",()=>{const open=header.classList.toggle("mobile-nav-open");toggle.setAttribute("aria-expanded",String(open));toggle.setAttribute("aria-label",open?"Close navigation":"Open navigation");});
  header.append(toggle);
- nav?.addEventListener("click",e=>{if(e.target.closest("a")){header.classList.remove("mobile-nav-open");toggle.setAttribute("aria-expanded","false");}});
+ nav?.addEventListener("click",e=>{const drop=e.target.closest(".cd-nav-toggle");if(drop){const group=drop.closest(".cd-nav-group"),open=group.classList.toggle("open");drop.setAttribute("aria-expanded",String(open));nav.querySelectorAll(".cd-nav-group").forEach(other=>{if(other!==group){other.classList.remove("open");other.querySelector(".cd-nav-toggle")?.setAttribute("aria-expanded","false");}});return;}if(e.target.closest("a")){header.classList.remove("mobile-nav-open");toggle.setAttribute("aria-expanded","false");nav.querySelectorAll(".cd-nav-group").forEach(g=>g.classList.remove("open"));}});
  document.addEventListener("click",e=>{if(!header.contains(e.target)){header.classList.remove("mobile-nav-open");toggle.setAttribute("aria-expanded","false");}});
 }
 function workspace(){
