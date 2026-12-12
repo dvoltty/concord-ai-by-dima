@@ -4,9 +4,9 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#263f85",
-  "description": "CONCORD AI by DIMA website app",
+  "background_color": "#08152b",
+  "theme_color": "#08152b",
+  "description": "Your intelligent learning companion for AI conversations, academic learning, exam preparation, research and productivity.",
   "icons": [
     {
       "src": "./app-icon.svg",
