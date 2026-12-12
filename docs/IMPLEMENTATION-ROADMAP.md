@@ -71,3 +71,26 @@ This roadmap translates the approved master specification into deliverable incre
 
 ## Current implementation boundary
 The existing repository is a lightweight HTML/CSS/JavaScript frontend with a Cloudflare Worker and D1, not a Next.js/PostgreSQL application. Continue on this working stack for the first increments unless a deliberate migration is approved. Do not claim features such as payments, voice, classrooms, verified past-question archives or admin management are live until their integrations and workflows exist.
+
+## Delivered increment — conversation and workspace integration (2026-12-12)
+- Connected persisted message IDs from the chat API to the frontend conversation model, including IDs restored from saved history.
+- Wired Like/Dislike to the authenticated feedback endpoint and Save to the authenticated saved-response library endpoint.
+- Added a saved-answer library that reads account-owned saved responses from D1.
+- Added project management UI backed by the existing account-scoped project APIs: create, list, assign the current conversation, and delete.
+- Added a conversation manager with search, rename, pin/unpin, archive/restore, delete confirmation, open, and share actions, backed by the existing owner-scoped API.
+- Added share-link creation and revocation UI; public shared links open in a read-only view through the existing share-view endpoint.
+- Added branded print layout for browser “Save as PDF”, Markdown/TXT export, per-message copy, and browser speech synthesis read-aloud.
+- Added optional browser speech recognition input where supported; it does not claim support on browsers without the API.
+- Updated product tagline to “Your Intelligence. Your Learning. Your Possibilities.”
+- Preserved the existing server-side automatic AI provider routing and did not expose provider secrets or pretend the disabled model-routing selector is a live manual model selector.
+- Frontend JavaScript and Worker source syntax checks passed. GitHub Pages deployment and real signed-in workflow testing are tracked separately.
+
+## Explicitly not yet delivered / external dependencies
+- PDF/Word document ingestion, secure file library and image generation provider integration. Current chat attachment support is image-only.
+- Live web retrieval and source-backed Deep Research. Current Research mode only guides answer structure and must not invent citations.
+- Verified/licensed official JAMB, WAEC, NECO and Post-UTME question bank, CBT attempt engine and progress analytics. Existing exam page is a subject catalogue only.
+- Scholarship/news aggregation with verified providers, deadlines, publication dates and source links.
+- Full profile editing, password change, email verification and automated password reset. The current password recovery route explicitly returns not implemented.
+- Manual model selection, provider-specific quota/usage UI, paid subscriptions and payment processing.
+- Voice conversation streaming, server-side speech-to-text, classroom/community features and admin moderation.
+- Browser and mobile device QA at every requested viewport, plus real account registration, SSO, chat, share/revoke and saved-library smoke tests.
