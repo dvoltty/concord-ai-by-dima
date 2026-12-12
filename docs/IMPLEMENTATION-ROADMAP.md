@@ -50,7 +50,7 @@ This roadmap translates the approved master specification into deliverable incre
 
 ## Delivered increment — VNext foundation (2026-12-12)
 - Added a premium midnight-indigo / violet visual layer for the authenticated learning workspace, including responsive productivity modal layouts and reduced-motion support.
-- Added an intelligence-mode selector and passed the selected mode to the existing server-side tutor prompt. Modes guide the assistant; they do not imply separate model deployments or live web browsing.
+- Added an intelligence-mode selector and passed the selected mode to the existing server-side tutor prompt, including structured Deep Thinking. Modes guide the assistant; they do not imply separate model deployments or live web browsing.
 - Added authenticated D1-backed Notes and Tasks storage, scoped to the signed-in account.
 - Added a scientific calculator with a restricted expression parser (no dynamic code evaluation) and a Pomodoro focus timer.
 - Added Markdown/TXT conversation export and browser print.
@@ -76,10 +76,12 @@ The existing repository is a lightweight HTML/CSS/JavaScript frontend with a Clo
 - Connected persisted message IDs from the chat API to the frontend conversation model, including IDs restored from saved history.
 - Wired Like/Dislike to the authenticated feedback endpoint and Save to the authenticated saved-response library endpoint.
 - Added a saved-answer library that reads account-owned saved responses from D1.
-- Added project management UI backed by the existing account-scoped project APIs: create, list, assign the current conversation, and delete.
+- Added project management UI backed by account-scoped APIs: create, list, assign the current conversation, view/open project conversations, and delete.
 - Added a conversation manager with search, rename, pin/unpin, archive/restore, delete confirmation, open, and share actions, backed by the existing owner-scoped API.
 - Added share-link creation and revocation UI; public shared links open in a read-only view through the existing share-view endpoint.
 - Added account-scoped individual message deletion, in addition to conversation deletion.
+- Added server-side session revocation on sign out and owner-scoped search across conversation titles and message content.
+- Connected Regenerate to a fresh server-side AI request using saved context for the latest text-based response; image-based regeneration is explicitly declined because original image files are not retained.
 - Added searchable conversation history with pinned sorting, archive filtering, restore, rename and share controls.
 - Added browser speech input when the browser exposes SpeechRecognition, plus read-aloud with speechSynthesis capability checks.
 - Added unit conversion, percentage calculation, formula references, official examination-source links and scholarship-provider source links. These directories do not claim to be live news or scholarship feeds.
