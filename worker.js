@@ -68,7 +68,7 @@ async function askProvider(provider,history,image,env){
   return {answer:(d.message?.content||[]).map(x=>x.text||"").join("\n"),model:config.model,provider};
  }
  const messages=history.map((m,i)=>({role:m.role,content:(i===history.length-1&&image)?[{type:"text",text:m.content},{type:"image_url",image_url:{url:"data:"+image.mime+";base64,"+image.data}}]:m.content}));
- const r=await fetch(config.url,{method:"POST",headers:{"Authorization":"Bearer "+config.key,"Content-Type":"application/json"},body:JSON.stringify({model:config.model,messages,temperature:.7,max_tokens:2048})});
+ const r=await fetch(config.url,{method:"POST",headers:{"Authorization":"Bearer "+config.key,"Content-Type":"application/json"},body:JSON.stringify({model:config.model,messages,temperature:.7,...(provider==="groq"?{max_completion_tokens:2048,reasoning_effort:"medium"}:{max_tokens:2048})}),...(provider==="groq"?{signal:AbortSignal.timeout(12000)}:{signal:AbortSignal.timeout(18000)})});
  const d=await r.json();if(!r.ok)return {error:d.error?.message||d.message||provider+" request failed."};
  return {answer:d.choices?.[0]?.message?.content||"",model:config.model,provider};
 }
