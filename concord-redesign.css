@@ -282,3 +282,13 @@ body.light-theme .concord-dashboard-stat strong,body.light-theme .concord-dashbo
 body.light-theme .concord-dashboard-recent button{color:#354a66;border-color:#e5ebf3}
 @media(max-width:850px){.cd-mobile-menu{display:inline-flex}.concord-dashboard-insights{grid-template-columns:repeat(2,minmax(0,1fr))}.concord-dashboard-recent{grid-column:1/-1}}
 @media(max-width:560px){.concord-dashboard-insights{gap:7px}.concord-dashboard-stat{padding:11px}.concord-dashboard-stat strong{font-size:20px}}
+
+.cd-nav-group{position:relative}
+.cd-nav-toggle{border:0;background:transparent;color:#c2cee2;font-size:12px;font-weight:650;padding:8px 2px;cursor:pointer}
+.cd-nav-toggle:hover,.cd-nav-toggle[aria-expanded="true"]{color:#fff}
+.cd-nav-menu{display:none;position:absolute;top:calc(100% + 12px);left:-12px;min-width:190px;padding:7px;background:#101e35;border:1px solid #344966;border-radius:12px;box-shadow:var(--cd-shadow);z-index:50}
+.cd-nav-group.open .cd-nav-menu{display:grid}
+.cd-nav-menu a{padding:10px 11px;border-radius:8px;color:#c4d4eb;font-size:11px}
+.cd-nav-menu a:hover{background:#1b3153;color:#fff}
+.cd-sso-primary{background:linear-gradient(135deg,#4388ff,#2866dc)!important;color:#fff!important;border:0!important;box-shadow:0 8px 22px #2866dc33}
+@media(max-width:850px){.topbar.mobile-nav-open .toplinks{align-items:stretch}.cd-nav-group{width:100%}.cd-nav-toggle{width:100%;text-align:left;padding:11px}.cd-nav-menu{position:static;box-shadow:none;margin:0 0 5px 8px;min-width:0}.cd-nav-menu a{padding:9px}}
