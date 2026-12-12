@@ -292,3 +292,6 @@ body.light-theme .concord-dashboard-recent button{color:#354a66;border-color:#e5
 .cd-nav-menu a:hover{background:#1b3153;color:#fff}
 .cd-sso-primary{background:linear-gradient(135deg,#4388ff,#2866dc)!important;color:#fff!important;border:0!important;box-shadow:0 8px 22px #2866dc33}
 @media(max-width:850px){.topbar.mobile-nav-open .toplinks{align-items:stretch}.cd-nav-group{width:100%}.cd-nav-toggle{width:100%;text-align:left;padding:11px}.cd-nav-menu{position:static;box-shadow:none;margin:0 0 5px 8px;min-width:0}.cd-nav-menu a{padding:9px}}
+
+.preview-suggestion{width:100%;text-align:left;cursor:pointer;font:inherit}
+.preview-suggestion:hover{border-color:#6d9fe9;background:#172b49}
