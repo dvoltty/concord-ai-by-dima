@@ -100,9 +100,14 @@ function syncNavigation(view){
  const side=$("#appPage .sidebar");if(!side)return;
  const current=localStorage.getItem("concord_workspace_active_nav")||"";
  const routeGroup={dashboard:"personal",chat:"main",history:"main",profile:"personal",exams:"exams",dictionary:"language"}[view]||"main";
- const activeId=current||({dashboard:"my-progress",chat:"new-chat",history:"recent-conversations",profile:"settings",exams:"exam-overview",dictionary:"dictionary"}[view]||"new-chat");
+ const defaults={dashboard:"my-progress",chat:"new-chat",history:"recent-conversations",profile:"settings",exams:"exam-overview",dictionary:"dictionary"};
+ const currentEl=current?side.querySelector('[data-nav-id="'+current+'"]'):null;
+ const currentFits=!!currentEl&&(currentEl.dataset.view===view||(!!currentEl.dataset.prompt&&view==="chat")||(!!currentEl.dataset.caAction&&(view==="history"||view==="chat")));
+ const activeId=currentFits?current:(defaults[view]||"new-chat");
+ if(!currentFits)localStorage.setItem("concord_workspace_active_nav",activeId);
  side.querySelectorAll(".ca-nav-item[data-nav-id]").forEach(b=>b.classList.toggle("active",b.dataset.navId===activeId));
- const groupKey=localStorage.getItem("concord_workspace_expanded_group")||side.querySelector('[data-nav-id="'+activeId+'"]')?.dataset.navGroup||routeGroup;
+ const groupKey=currentFits?(currentEl.dataset.navGroup||routeGroup):(side.querySelector('[data-nav-id="'+activeId+'"]')?.dataset.navGroup||routeGroup);
+ localStorage.setItem("concord_workspace_expanded_group",groupKey);
  side.querySelectorAll(".ca-nav-group").forEach(g=>{const open=g.dataset.navGroup===groupKey;g.classList.toggle("is-collapsed",!open);g.querySelector(".ca-nav-heading")?.setAttribute("aria-expanded",String(open));});
 }
 function buildSidebar(side){
@@ -129,7 +134,7 @@ function buildSidebar(side){
   {id:"learning-history",label:"Learning History",icon:"◷",view:"history"},{id:"my-progress",label:"My Progress",icon:"↗",view:"dashboard"},{id:"settings",label:"Settings",icon:"⚙",view:"profile"}
  ],"personal","◉"));
  const bottom=document.createElement("div");bottom.className="ca-sidebar-bottom";
- const account=iconButton("Account","◉",{"data-view":"profile"});account.dataset.navId="account";account.title="Account settings";bottom.append(account);
+ const account=iconButton("Account","◉",{"data-view":"profile"});account.title="Account settings";bottom.append(account);
  if(oldSignout){oldSignout.className="ca-nav-item ca-signout";oldSignout.innerHTML='<span class="ca-nav-icon">↪</span><span class="ca-nav-label">Sign out</span>';oldSignout.title="Sign out";bottom.append(oldSignout);}
  side.replaceChildren(sideTop,search,nav,bottom);
  side.querySelector("#caCollapse").addEventListener("click",()=>{if(matchMedia("(max-width: 820px)").matches){document.body.classList.remove("ca-drawer-open");return;}document.body.classList.toggle("ca-sidebar-collapsed");localStorage.setItem("concord_workspace_sidebar",document.body.classList.contains("ca-sidebar-collapsed")?"collapsed":"expanded");});
