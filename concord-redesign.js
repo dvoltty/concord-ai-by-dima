@@ -97,7 +97,11 @@ function workspace(){
  const header=document.createElement("div");header.className="workspace-topline";header.innerHTML='<div><strong>CONCORD AI WORKSPACE</strong><br><span>Your Intelligence. Your Learning. Your Future.</span></div><div class="workspace-top-actions"><button type="button" data-view="dashboard">Overview</button><button type="button" data-view="chat">＋ New chat</button><button type="button" id="cd-theme">◐ Appearance</button></div>';
  main.insertBefore(header,main.querySelector(".mobile-nav-trigger")?.nextSibling||main.firstChild);
  header.querySelector("#cd-theme")?.addEventListener("click",()=>{if(typeof setTheme==="function")setTheme();});
- const update=()=>{draw();};
+ const insights=document.createElement("section");insights.className="concord-dashboard-insights";insights.hidden=true;
+ const dashboard=main.querySelector(".dashboard-welcome-shell");
+ const renderInsights=()=>{if(!main.querySelector(".dashboard-welcome-shell")){insights.hidden=true;return;}insights.hidden=false;const list=Array.isArray(conversations)?conversations:[];const pinned=list.filter(c=>Number(c.pinned)===1).length;const totalMessages=list.reduce((n,c)=>n+Number(c.message_count||0),0);const recent=list.slice().sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||""))).slice(0,4);insights.innerHTML='<div class="concord-dashboard-stat"><small>CONVERSATIONS</small><strong>'+list.length+'</strong></div><div class="concord-dashboard-stat"><small>MESSAGES SAVED</small><strong>'+totalMessages+'</strong></div><div class="concord-dashboard-stat"><small>PINNED CHATS</small><strong>'+pinned+'</strong></div><div class="concord-dashboard-recent"><h3>RECENT LEARNING</h3>'+(recent.length?recent.map(c=>'<button type="button" data-open-conversation="'+safe(c.id)+'"><span>'+safe(c.title||"Untitled conversation")+'</span><small>'+Number(c.message_count||0)+' messages</small></button>').join(""):'<p style="color:#92a6c5;font-size:11px;margin:0">Your recent conversations will appear here as you learn.</p>')+'</div>';};
+ if(dashboard){dashboard.after(insights);renderInsights();}
+ const update=()=>{draw();renderInsights();};
  const oldLoad=window.loadConversations;
  if(typeof oldLoad==="function"&&!oldLoad.__cdWrapped){const wrapped=async function(...args){const r=await oldLoad.apply(this,args);update();return r;};wrapped.__cdWrapped=true;window.loadConversations=wrapped;}
 }
@@ -141,7 +145,8 @@ function observeApp(){
  workspace();
 }
 function start(){
- landing();enhanceHeader();observeApp();globalActions();
+ landing();enhanceHeader();observeApp();globalActions();const authObserver=new MutationObserver(()=>{const form=$("#authForm"),sso=form?.querySelector('button[type="button"]');if(form&&sso&&sso.textContent.includes("DIMA ONE")){sso.textContent="Continue securely with DIMA ONE";sso.classList.add("cd-sso-primary");sso.setAttribute("aria-label","Continue with DIMA ONE single sign-on");}});
+ const authHost=$("#authPage");if(authHost)authObserver.observe(authHost,{childList:true,subtree:true});
  const shared=new URLSearchParams(location.search).get("shared");if(shared){notify("A shared conversation link was detected. Shared-view access depends on the sharing endpoint.");}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
