@@ -1219,6 +1219,88 @@ body.concord-chat-active #appPage .chat-scroll-down[hidden]{display:none!importa
 })();
 </script>
 
+
+<!-- CONCORD history actions: rename, pin, archive, share and delete -->
+<style id="concord-history-actions-style">
+.concord-history-row{display:flex;align-items:stretch;gap:8px;margin:7px 0}
+.concord-history-row>[data-history]{flex:1;min-width:0;margin:0!important;text-align:left}
+.concord-history-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.concord-history-actions button{border:1px solid #344665;background:#17243b;color:#dce8ff;border-radius:9px;padding:8px 9px;font-size:11px;font-weight:700;cursor:pointer}
+.concord-history-actions button:hover{border-color:#3978f6;background:#20385d}
+.concord-history-actions button[data-history-action="delete"]{color:#ffaaa5}
+.concord-history-flags{display:inline-flex;gap:5px;margin-left:7px;vertical-align:middle}
+.concord-history-flags span{font-size:9px;color:#9fc2ff;border:1px solid #344665;border-radius:999px;padding:2px 6px}
+@media(max-width:680px){.concord-history-row{flex-direction:column}.concord-history-actions{justify-content:flex-start;padding:0 2px}.concord-history-actions button{padding:8px 11px}}
+</style>
+<script id="concord-history-actions-script">
+(function(){
+ if(window.__concordHistoryActionsV1)return;window.__concordHistoryActionsV1=true;
+ const host=document.getElementById("appPage");
+ const notify=msg=>{if(typeof window.toast==="function")window.toast(msg);else{const el=document.getElementById("toast");if(el){el.textContent=msg;el.classList.remove("hidden");}}};
+ const token=()=>localStorage.getItem("concord_token")||sessionStorage.getItem("concord_token")||"";
+ async function post(path,body){
+  const t=token();if(!t)throw new Error("Please sign in again.");
+  const res=await fetch("https://concord-ai-api.dvoltty.workers.dev/api"+path,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+t},body:JSON.stringify(body)});
+  const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"This action could not be completed.");return data;
+ }
+ function decorate(){
+  if(!host||!document.querySelector("#appPage [data-history]"))return;
+  document.querySelectorAll("#appPage [data-history]").forEach(item=>{
+   if(item.closest(".concord-history-row"))return;
+   const index=Number(item.dataset.history),list=window.conversations||[];
+   const c=list[index];if(!c)return;
+   const row=document.createElement("div");row.className="concord-history-row";
+   item.parentNode.insertBefore(row,item);row.appendChild(item);
+   const flags=document.createElement("span");flags.className="concord-history-flags";
+   if(c.pinned)flags.innerHTML+='<span>PINNED</span>';
+   if(c.archived)flags.innerHTML+='<span>ARCHIVED</span>';
+   item.querySelector("b")?.appendChild(flags);
+   const actions=document.createElement("div");actions.className="concord-history-actions";
+   const defs=[["rename","Rename"],["pin",c.pinned?"Unpin":"Pin"],["archive",c.archived?"Unarchive":"Archive"],["share","Share"],["delete","Delete"]];
+   defs.forEach(([action,label])=>{const b=document.createElement("button");b.type="button";b.dataset.historyAction=action;b.dataset.conversationId=c.id;b.textContent=label;b.setAttribute("aria-label",label+" conversation "+(c.title||""));actions.appendChild(b);});
+   row.appendChild(actions);
+  });
+ }
+ async function refresh(){if(typeof window.loadConversations==="function")await window.loadConversations();if(typeof window.show==="function")window.show("history");}
+ document.addEventListener("click",async e=>{
+  const target=e.target instanceof Element?e.target:e.target?.parentElement;
+  const btn=target?.closest("[data-history-action]");if(!btn)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(btn.disabled)return;
+  const action=btn.dataset.historyAction,id=btn.dataset.conversationId;
+  if(!id)return;
+  const list=window.conversations||[],c=list.find(x=>String(x.id)===String(id));
+  if(!c){notify("Conversation not found. Refresh your history and try again.");return;}
+  btn.disabled=true;const old=btn.textContent;btn.textContent=action==="share"?"Sharing…":action==="delete"?"Deleting…":"Saving…";
+  try{
+   if(action==="rename"){
+    const title=window.prompt("Enter a new name for this conversation:",c.title||"");if(title===null)return;
+    const clean=title.trim();if(!clean)throw new Error("Conversation name cannot be empty.");
+    await post("/conversations/manage",{conversationId:id,action:"rename",title:clean});
+    notify("Conversation renamed.");
+   }else if(action==="pin"||action==="archive"){
+    await post("/conversations/manage",{conversationId:id,action,value:action==="pin"?!c.pinned:!c.archived});
+    notify(action==="pin"?(c.pinned?"Conversation unpinned.":"Conversation pinned."):(c.archived?"Conversation restored.":"Conversation archived."));
+   }else if(action==="delete"){
+    if(!window.confirm("Delete “"+(c.title||"this conversation")+"” permanently? Its messages and share links will also be deleted."))return;
+    await post("/conversations/manage",{conversationId:id,action:"delete"});
+    if(window.currentConversationId===id)window.currentConversationId=null;
+    notify("Conversation deleted.");
+   }else if(action==="share"){
+    const data=await post("/conversations/share",{conversationId:id});
+    if(!data.url)throw new Error("The share link was not returned.");
+    try{await navigator.clipboard.writeText(data.url);notify("Share link copied to clipboard.");}
+    catch{window.prompt("Copy your CONCORD AI share link:",data.url);}
+   }
+   await refresh();
+  }catch(err){notify(err.message||"The action failed.");}
+  finally{btn.disabled=false;btn.textContent=old;}
+ },true);
+ if(host){new MutationObserver(()=>decorate()).observe(host,{childList:true,subtree:true});}
+ decorate();
+})();
+</script>
+
 </body></html>
 
 
