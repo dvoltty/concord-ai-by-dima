@@ -426,7 +426,7 @@ s0.parentNode.insertBefore(s1,s0);
 <!--End of Tawk.to Script-->
 
 <script src="https://dvoltty.github.io/dvoltty-creative-studio/site-faq.js" defer></script>
-<script src="./concord-vnext.js" defer></script><script src="./concord-platform.js" defer></script><script src="./concord-redesign.js" defer></script><script src="./concord-workspace.js?v=7" defer></script><div id="dima-brand-splash" aria-label="Loading, by DIMA"><div><div class="dima-splash-mark">D</div><div class="dima-splash-caption">Welcome to the platform</div><div class="dima-splash-line"></div><div class="dima-splash-by">by DIMA</div></div></div><script>(function(){var s=document.getElementById('dima-brand-splash');if(!s)return;function hide(){s.classList.add('dima-done');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},700)}if(document.readyState==='complete'){setTimeout(hide,650)}else{window.addEventListener('load',function(){setTimeout(hide,650)},{once:true});setTimeout(hide,4500)}})();</script>
+<script src="./concord-vnext.js?v=8" defer></script><script src="./concord-platform.js?v=8" defer></script><script src="./concord-redesign.js?v=8" defer></script><script src="./concord-workspace.js?v=8" defer></script><div id="dima-brand-splash" aria-label="Loading, by DIMA"><div><div class="dima-splash-mark">D</div><div class="dima-splash-caption">Welcome to the platform</div><div class="dima-splash-line"></div><div class="dima-splash-by">by DIMA</div></div></div><script>(function(){var s=document.getElementById('dima-brand-splash');if(!s)return;function hide(){s.classList.add('dima-done');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},700)}if(document.readyState==='complete'){setTimeout(hide,650)}else{window.addEventListener('load',function(){setTimeout(hide,650)},{once:true});setTimeout(hide,4500)}})();</script>
 <style id="dima-pull-refresh-style">
 #dima-pull-refresh-indicator{position:fixed;z-index:2147483647;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translate(-50%,-150%);opacity:0;pointer-events:none;background:#13233d;color:#fff;padding:10px 16px;border-radius:999px;font:600 13px/1.2 system-ui,-apple-system,sans-serif;box-shadow:0 5px 22px #0003;transition:transform .16s ease,opacity .16s ease;white-space:nowrap}
 #dima-pull-refresh-indicator.dima-visible{transform:translate(-50%,0);opacity:1}
@@ -687,19 +687,6 @@ button,a,[role="button"],[data-view],[data-prompt],[data-nav-id]{cursor:pointer}
   window.addEventListener('load',clearLoadingLayers,{once:true});
   setTimeout(clearLoadingLayers,0);
   setTimeout(clearLoadingLayers,500);
-  // Route all data-view controls through the app's single view controller.
-  document.addEventListener('click',function(event){
-    var target=event.target instanceof Element?event.target:event.target&&event.target.parentElement;
-    if(!target)return;
-    var control=target.closest('[data-view]');
-    if(!control)return;
-    var view=control.getAttribute('data-view');
-    if(!view||typeof window.show!=='function')return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    window.show(view);
-  },true);
 })();
 </script>
 
