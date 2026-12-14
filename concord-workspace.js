@@ -202,6 +202,22 @@ document.addEventListener("click",e=>{const nav=e.target.closest("#appPage .side
 document.addEventListener("click",e=>{const open=e.target.closest("[data-ca-open-conversation]");if(open){e.preventDefault();if(typeof openConversation==="function")openConversation(open.dataset.caOpenConversation);return;}const b=e.target.closest("[data-ca-action]");if(!b)return;const action=b.dataset.caAction;if(action==="search-chats"){if($("#concordChatsBtn"))$("#concordChatsBtn").click();else show("history");}if(action==="saved-answers"){if($("#concordSavedBtn"))$("#concordSavedBtn").click();else toast("Saved answers are available from your workspace library.");}if(action==="pinned-chats"){const pinned=(conversations||[]).filter(c=>Number(c.pinned)===1);if(!pinned.length){toast("You have no pinned conversations yet.");return;}const id=pinned[0].id;openConversation(id);}});
 document.addEventListener("click",e=>{if(e.target.closest(".sidebar-overlay"))document.body.classList.remove("ca-drawer-open");if(e.target.closest(".ca-sidebar-search")===null&&e.target.closest("#caSearchBtn")===null&&e.target.closest(".ca-header-actions")===null)$("#caAppearanceMenu")?.classList.remove("open");if(e.target.closest("#appPage .sidebar [data-view],#appPage .sidebar [data-prompt],#appPage .sidebar [data-ca-action]"))document.body.classList.remove("ca-drawer-open");});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("ca-drawer-open");if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$(".ca-sidebar-search")?.focus();}});
+// Reliable delegated controls for the workspace menu and navigation search.
+document.addEventListener("click",function(e){
+ const t=e.target instanceof Element?e.target:e.target?.parentElement;if(!t)return;
+ const collapse=t.closest("#caCollapse");
+ if(collapse){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(matchMedia("(max-width: 820px)").matches)document.body.classList.remove("ca-drawer-open");
+  else{document.body.classList.toggle("ca-sidebar-collapsed");localStorage.setItem("concord_workspace_sidebar",document.body.classList.contains("ca-sidebar-collapsed")?"collapsed":"expanded");}return;}
+ const mobile=t.closest(".ca-mobile-menu");
+ if(mobile){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();document.body.classList.toggle("ca-drawer-open");return;}
+ const searchButton=t.closest("#caSearchBtn");
+ if(searchButton){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(matchMedia("(max-width: 820px)").matches)document.body.classList.add("ca-drawer-open");
+  document.body.classList.remove("ca-sidebar-collapsed");localStorage.setItem("concord_workspace_sidebar","expanded");
+  requestAnimationFrame(()=>{const input=document.querySelector("#appPage .ca-sidebar-search");input?.focus();input?.scrollIntoView({block:"nearest"});});}
+},true);
+
 const baseRender=window.renderApp;if(typeof baseRender==="function"){window.renderApp=function(view){baseRender(view);requestAnimationFrame(()=>enhance(view));};}const baseShow=window.show;if(typeof baseShow==="function"){window.show=function(view){baseShow(view);if(["dashboard","chat","history","profile","exams","dictionary"].includes(view)){requestAnimationFrame(()=>enhance(view));}else{document.body.classList.remove("concord-app-active","ca-drawer-open","ca-sidebar-collapsed");}};}
 const observer=new MutationObserver(()=>{const view=typeof currentView==="string"?currentView:"dashboard";if($("#appPage:not(.hidden) .app"))requestAnimationFrame(()=>enhance(view));else document.body.classList.remove("concord-app-active");});observer.observe($("#appPage")||document.body,{childList:true,subtree:true});
 if(localStorage.getItem("concord_workspace_sidebar")==="collapsed"&&!matchMedia("(max-width: 820px)").matches)document.body.classList.add("ca-sidebar-collapsed");
