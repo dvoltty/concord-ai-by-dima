@@ -2,75 +2,151 @@ package com.dima.concordai;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.content.Intent;
+import android.os.Handler;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.net.Uri;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
+import android.text.InputType;
+import android.animation.ObjectAnimator;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.*;
+import android.util.Base64;
 import org.json.JSONObject;
 import org.json.JSONArray;
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private static final String API="https://concord-ai-api.dvoltty.workers.dev/api";
+    private static final String ID_API="https://dima-one-auth.dvoltty.workers.dev";
+    private static final String REDIRECT="https://dvoltty.github.io/concord-ai-by-dima/";
     private static final int NAVY=Color.rgb(8,13,25), PANEL=Color.rgb(17,26,45), BLUE=Color.rgb(57,120,246), WHITE=Color.WHITE, MUTED=Color.rgb(165,180,205);
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
+    private final Handler handler=new Handler();
     private SharedPreferences prefs;
-    private LinearLayout root, content, toolbar;
+    private LinearLayout root,content,messages;
     private EditText composer;
-    private LinearLayout messages;
     private ScrollView messageScroll;
-    private String token="", currentView="home";
+    private String token="",currentView="Home";
     private boolean sending=false;
 
-    @Override public void onCreate(Bundle state){super.onCreate(state);getWindow().setStatusBarColor(NAVY);getWindow().setNavigationBarColor(NAVY);prefs=getSharedPreferences("concord",MODE_PRIVATE);token=prefs.getString("token","");handleAuthIntent(getIntent());if(token.isEmpty())showHome();else showDashboard();}
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);handleAuthIntent(intent);}
-    private void handleAuthIntent(Intent i){Uri u=i==null?null:i.getData();if(u!=null&&"concordai".equals(u.getScheme())&&"auth".equals(u.getHost())){String t=u.getQueryParameter("token");if(t!=null&&!t.isEmpty()){token=t;prefs.edit().putString("token",token).apply();showDashboard();}}}
+    @Override public void onCreate(Bundle state){
+        super.onCreate(state);
+        getWindow().setStatusBarColor(NAVY);getWindow().setNavigationBarColor(NAVY);
+        prefs=getSharedPreferences("concord",MODE_PRIVATE);token=prefs.getString("token","");
+        showSplash();
+    }
     private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
-    private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return t;}
-    private GradientDrawableShape shape(int color,int radius){return new GradientDrawableShape(color,dp(radius));}
-    private android.graphics.drawable.GradientDrawable bg(int color,int radius){android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
+    private GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
     private LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);return l;}
     private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
-    private void base(String title,String subtitle){
-        currentView=title;root=column();root.setBackgroundColor(NAVY);setContentView(root);
-        toolbar=row();toolbar.setPadding(dp(18),dp(14),dp(18),dp(14));toolbar.setBackgroundColor(NAVY);
-        TextView brand=text("✦  CONCORD AI",20,WHITE,true);toolbar.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
-        TextView status=text(token.isEmpty()?"GUEST":"● CONNECTED",10,token.isEmpty()?MUTED:Color.rgb(98,220,160),true);toolbar.addView(status);
-        root.addView(toolbar);
-        ScrollView sc=new ScrollView(this);content=column();content.setPadding(dp(18),dp(18),dp(18),dp(24));sc.addView(content);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout nav=row();nav.setPadding(dp(8),dp(8),dp(8),dp(8));nav.setBackgroundColor(PANEL);
-        String[][] items={{"Home","⌂"},{"Chat","✧"},{"Teach","▤"},{"Search","⌕"},{"History","◷"}};
-        for(String[] item:items){TextView b=text(item[1]+"\n"+item[0],11,item[0].equals(title)?WHITE:MUTED,true);b.setGravity(Gravity.CENTER);b.setPadding(dp(4),dp(8),dp(4),dp(8));nav.addView(b,new LinearLayout.LayoutParams(0,-2,1));b.setOnClickListener(v->{switch(item[0]){case "Home":showDashboard();break;case "Chat":showChat(null);break;case "Teach":showTeach();break;case "Search":showSearch();break;case "History":showHistory();break;}});}
-        root.addView(nav);
+    private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);return t;}
+    private void showSplash(){
+        LinearLayout splash=column();splash.setGravity(Gravity.CENTER);splash.setBackgroundColor(NAVY);
+        TextView mark=text("C",58,WHITE,true);mark.setGravity(Gravity.CENTER);mark.setBackground(bg(BLUE,28));splash.addView(mark,new LinearLayout.LayoutParams(dp(104),dp(104)));
+        TextView name=text("CONCORD AI",25,WHITE,true);name.setGravity(Gravity.CENTER);name.setPadding(0,dp(22),0,dp(5));splash.addView(name);
+        TextView tagline=text("THINK SMARTER  ·  LEARN FASTER",10,MUTED,true);tagline.setGravity(Gravity.CENTER);splash.addView(tagline);
+        ProgressBar progress=new ProgressBar(this);progress.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(BLUE));LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(40),dp(40));pp.topMargin=dp(28);splash.addView(progress,pp);
+        setContentView(splash);
+        ObjectAnimator scale=ObjectAnimator.ofFloat(mark,"scaleX",0.72f,1.08f,1f);scale.setDuration(900);scale.setInterpolator(new DecelerateInterpolator());scale.start();
+        ObjectAnimator scaleY=ObjectAnimator.ofFloat(mark,"scaleY",0.72f,1.08f,1f);scaleY.setDuration(900);scaleY.start();
+        ObjectAnimator alpha=ObjectAnimator.ofFloat(name,"alpha",0f,1f);alpha.setStartDelay(220);alpha.setDuration(650);alpha.start();
+        handler.postDelayed(()->{if(token.isEmpty())showHome();else showDashboard();},1550);
     }
-    private void heading(String h,String sub){TextView a=text(h,27,WHITE,true);content.addView(a);TextView b=text(sub,14,MUTED,false);b.setPadding(0,dp(7),0,dp(18));content.addView(b);}
+    private void base(String title){
+        currentView=title;root=column();root.setBackgroundColor(NAVY);setContentView(root);
+        TextView brand=text("✦  CONCORD AI",19,WHITE,true);brand.setGravity(Gravity.CENTER);brand.setPadding(dp(12),dp(15),dp(12),dp(15));root.addView(brand,new LinearLayout.LayoutParams(-1,-2));
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);content=column();content.setPadding(dp(18),dp(14),dp(18),dp(20));scroll.addView(content);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        addBottomNav();
+    }
+    private void addBottomNav(){
+        LinearLayout nav=row();nav.setGravity(Gravity.CENTER);nav.setPadding(dp(3),dp(6),dp(3),dp(6));nav.setBackgroundColor(PANEL);
+        String[][] items={{"Home","⌂"},{"Chat","✧"},{"Teach","▤"},{"Search","⌕"},{"History","◷"},{"Profile","●"}};
+        for(String[] item:items){TextView b=text(item[1]+"\n"+item[0],10,item[0].equals(currentView)?WHITE:MUTED,true);b.setGravity(Gravity.CENTER);b.setPadding(dp(2),dp(8),dp(2),dp(8));nav.addView(b,new LinearLayout.LayoutParams(0,-2,1));b.setOnClickListener(v->{switch(item[0]){case "Home":showDashboard();break;case "Chat":showChat(null);break;case "Teach":showTeach();break;case "Search":showSearch();break;case "History":showHistory();break;case "Profile":showProfile();break;}});}
+        root.addView(nav,new LinearLayout.LayoutParams(-1,-2));
+    }
+    private void heading(String h,String sub){TextView a=text(h,26,WHITE,true);content.addView(a);TextView b=text(sub,14,MUTED,false);b.setPadding(0,dp(7),0,dp(18));content.addView(b);}
     private void button(String label,Runnable action){TextView b=text(label,14,WHITE,true);b.setGravity(Gravity.CENTER);b.setPadding(dp(16),dp(15),dp(16),dp(15));b.setBackground(bg(BLUE,14));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(10);content.addView(b,p);b.setOnClickListener(v->action.run());}
-    private void tile(String emoji,String title,String desc,Runnable action){LinearLayout c=column();c.setPadding(dp(16),dp(15),dp(16),dp(15));c.setBackground(bg(PANEL,16));TextView i=text(emoji+"  "+title,16,WHITE,true);c.addView(i);TextView d=text(desc,12,MUTED,false);d.setPadding(0,dp(6),0,0);c.addView(d);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(11);content.addView(c,p);c.setOnClickListener(v->action.run());}
-    private void showHome(){base("Home","");heading("Think smarter.\nLearn faster.", "Your AI learning and productivity companion by DIMA.");tile("✧","Ask CONCORD","Get explanations, ideas and step-by-step help.",()->showChat(null));tile("▤","Teach me a topic","Learn a subject at your own pace.",()->showTeach());tile("⌕","AI Search","Ask questions and explore any topic.",()->showSearch());if(token.isEmpty())button("Sign in with DIMA ONE",()->startLogin());else button("Open my dashboard",()->showDashboard());}
-    private void showDashboard(){base("Home","");heading("Welcome to CONCORD", "Your learning workspace is ready.");tile("✧","Start a conversation","Ask anything and get helpful answers.",()->showChat(null));tile("▤","Teach me a topic","Break difficult topics into simple lessons.",()->showTeach());tile("⌕","Search with AI","Explore facts, concepts and explanations.",()->showSearch());tile("◷","Conversation history","Continue a previous conversation.",()->showHistory());if(token.isEmpty())button("Sign in to save chats",()->startLogin());else button("Sign out",()->{token="";prefs.edit().remove("token").apply();showHome();});}
-    private void showTeach(){base("Teach","");heading("What would you like to learn?","Choose a topic or type your own lesson request.");String[] topics={"Mathematics","English Language","Physics","Chemistry","Biology","Computer Science","Economics","Government","Literature"};for(String s:topics)tile("▤",s,"Learn with clear explanations and examples.",()->showChat("Teach me "+s+" from beginner level. Explain step by step, give examples and a short quiz."));}
-    private void showSearch(){base("Search","");heading("Search with CONCORD","Ask a question and let AI help you explore it.");EditText q=edit("What do you want to find out?");content.addView(q,fieldParams());button("Search",()->{String v=q.getText().toString().trim();if(!v.isEmpty())showChat("Search and explain: "+v);});}
-    private void showHistory(){base("History","");heading("Your conversations","Saved chats are linked to your CONCORD account.");if(token.isEmpty()){button("Sign in to view history",()->startLogin());return;}TextView load=text("Loading your conversations…",13,MUTED,false);content.addView(load);worker.execute(()->{try{JSONObject data=post("/conversations",new JSONObject(),true);JSONArray a=data.optJSONArray("conversations");runOnUiThread(()->{content.removeView(load);if(a==null||a.length()==0){content.addView(text("No saved conversations yet. Start a chat to create one.",13,MUTED,false));return;}for(int n=0;n<a.length();n++){JSONObject c=a.optJSONObject(n);String id=c.optString("id");String title=c.optString("title","Conversation");tile("◷",title,"Tap to continue this conversation.",()->loadConversation(id));}});}catch(Exception e){runOnUiThread(()->load.setText("Could not load history: "+e.getMessage()));}});}
-    private void loadConversation(String id){worker.execute(()->{try{JSONObject d=new JSONObject().put("conversationId",id);JSONObject r=post("/conversations/get",d,true);JSONArray a=r.optJSONArray("messages");runOnUiThread(()->{showChat(null);if(a!=null)for(int n=0;n<a.length();n++){JSONObject m=a.optJSONObject(n);addMessage(m.optString("role"),m.optString("content"));}});}catch(Exception e){runOnUiThread(()->toast(e.getMessage()));}});}
+    private void tile(String icon,String title,String desc,Runnable action){LinearLayout card=column();card.setPadding(dp(16),dp(15),dp(16),dp(15));card.setBackground(bg(PANEL,16));TextView h=text(icon+"  "+title,16,WHITE,true);card.addView(h);TextView d=text(desc,12,MUTED,false);d.setPadding(0,dp(6),0,0);card.addView(d);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(11);content.addView(card,p);card.setOnClickListener(v->action.run());}
+    private void showHome(){base("Home");heading("Think smarter.\nLearn faster.","Your AI learning and productivity companion by DIMA.");tile("✧","Ask CONCORD","Get explanations, ideas and step-by-step help.",()->showChat(null));tile("▤","Teach me a topic","Learn a subject at your own pace.",()->showTeach());tile("⌕","AI Search","Ask questions and explore any topic.",()->showSearch());button(token.isEmpty()?"Sign in or create account":"Open my dashboard",()->{if(token.isEmpty())showAuth(false);else showDashboard();});}
+    private void showDashboard(){base("Home");heading("Welcome to CONCORD","Your learning workspace is ready.");tile("✧","Start a conversation","Ask anything and get helpful answers.",()->showChat(null));tile("▤","Teach me a topic","Break difficult topics into simple lessons.",()->showTeach());tile("⌕","Search with AI","Explore facts, concepts and explanations.",()->showSearch());tile("◷","Conversation history","Continue a previous conversation.",()->showHistory());tile("●","My profile","Edit your name and learning focus.",()->showProfile());if(token.isEmpty())button("Sign in to save chats",()->showAuth(false));else button("Sign out",()->{token="";prefs.edit().remove("token").apply();showHome();});}
+    private void showTeach(){base("Teach");heading("What would you like to learn?","Choose a topic to start a guided lesson.");String[] topics={"Mathematics","English Language","Physics","Chemistry","Biology","Computer Science","Economics","Government","Literature"};for(String s:topics)tile("▤",s,"Learn with clear explanations and examples.",()->showChat("Teach me "+s+" from beginner level. Explain step by step, give examples and a short quiz."));}
+    private void showSearch(){base("Search");heading("Search with CONCORD","Ask a question and explore it with AI.");EditText q=edit("What do you want to find out?");content.addView(q,fieldParams());button("Search",()->{String v=q.getText().toString().trim();if(!v.isEmpty())showChat("Search and explain: "+v);});}
+    private void showHistory(){base("History");heading("Your conversations","Saved chats from your CONCORD account.");if(token.isEmpty()){button("Sign in to view history",()->showAuth(false));return;}TextView load=text("Loading your conversations…",13,MUTED,false);content.addView(load);worker.execute(()->{try{JSONObject data=post("/conversations",new JSONObject(),true);JSONArray a=data.optJSONArray("conversations");runOnUiThread(()->{if(content==null)return;content.removeView(load);if(a==null||a.length()==0){content.addView(text("No saved conversations yet.",13,MUTED,false));return;}for(int n=0;n<a.length();n++){JSONObject item=a.optJSONObject(n);String id=item.optString("id"),title=item.optString("title","Conversation");tile("◷",title,"Tap to continue this conversation.",()->loadConversation(id));}});}catch(Exception e){runOnUiThread(()->load.setText("Could not load history. Please try again."));}});}
+    private void loadConversation(String id){worker.execute(()->{try{JSONObject d=post("/conversations/get",new JSONObject().put("conversationId",id),true);JSONArray a=d.optJSONArray("messages");runOnUiThread(()->{showChat(null);if(a!=null)for(int n=0;n<a.length();n++){JSONObject m=a.optJSONObject(n);addMessage(m.optString("role"),m.optString("content"));}});}catch(Exception e){runOnUiThread(()->toast("Could not open that conversation."));}});}
     private EditText edit(String hint){EditText e=new EditText(this);e.setTextColor(WHITE);e.setHintTextColor(MUTED);e.setHint(hint);e.setTextSize(15);e.setPadding(dp(14),dp(13),dp(14),dp(13));e.setBackground(bg(PANEL,13));return e;}
     private LinearLayout.LayoutParams fieldParams(){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);return p;}
-    private void showChat(String prompt){base("Chat","");heading("Chat with CONCORD","Ask a question, request an explanation or get help with your work.");messageScroll=new ScrollView(this);messages=column();messages.setPadding(dp(2),dp(6),dp(2),dp(12));messageScroll.addView(messages);content.addView(messageScroll,new LinearLayout.LayoutParams(-1,dp(360)));if(prompt==null&&messages.getChildCount()==0)addMessage("assistant","Hello! I'm CONCORD AI. What would you like help with today?");LinearLayout compose=row();composer=edit("Message CONCORD…");compose.addView(composer,new LinearLayout.LayoutParams(0,-2,1));TextView send=text("➤",19,WHITE,true);send.setGravity(Gravity.CENTER);send.setBackground(bg(BLUE,14));LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(dp(52),dp(50));sp.leftMargin=dp(8);compose.addView(send,sp);content.addView(compose);send.setOnClickListener(v->sendMessage());composer.setOnEditorActionListener((v,a,event)->{sendMessage();return true;});if(prompt!=null){composer.setText(prompt);composer.post(this::sendMessage);}}
-    private void addMessage(String role,String body){if(messages==null)return;LinearLayout bubble=column();bubble.setPadding(dp(14),dp(11),dp(14),dp(11));bubble.setBackground(bg(role.equals("user")?Color.rgb(28,67,133):PANEL,15));TextView label=text(role.equals("user")?"YOU":"CONCORD",9,role.equals("user")?Color.rgb(195,220,255):Color.rgb(120,170,255),true);TextView bodyView=text(body,14,WHITE,false);bodyView.setPadding(0,dp(5),0,0);bubble.addView(label);bubble.addView(bodyView);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(10);messages.addView(bubble,p);if(messageScroll!=null)messageScroll.post(()->messageScroll.fullScroll(View.FOCUS_DOWN));}
-    private void sendMessage(){if(sending||composer==null)return;String q=composer.getText().toString().trim();if(q.isEmpty())return;composer.setText("");addMessage("user",q);sending=true;TextView wait=text("CONCORD is thinking…",12,MUTED,false);messages.addView(wait);worker.execute(()->{try{JSONObject body=new JSONObject().put("message",q).put("level","examination-focused").put("mode","general").put("conversationId",JSONObject.NULL);JSONObject data=post("/chat",body,!token.isEmpty());String answer=data.optString("answer","I couldn't generate a response. Please try again.");runOnUiThread(()->{messages.removeView(wait);addMessage("assistant",answer);sending=false;});}catch(Exception e){runOnUiThread(()->{messages.removeView(wait);addMessage("assistant","Sorry, I couldn't connect: "+e.getMessage());sending=false;});}});}
-    private JSONObject post(String path,JSONObject body,boolean auth)throws Exception{HttpURLConnection c=(HttpURLConnection)new URL(API+path).openConnection();c.setRequestMethod("POST");c.setConnectTimeout(20000);c.setReadTimeout(60000);c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");if(auth&&!token.isEmpty())c.setRequestProperty("Authorization","Bearer "+token);try(OutputStream o=c.getOutputStream()){o.write(body.toString().getBytes(StandardCharsets.UTF_8));}int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;while((n=in.read(buf))>0)out.write(buf,0,n);JSONObject result=new JSONObject(out.toString("UTF-8"));c.disconnect();if(code<200||code>=300)throw new Exception(result.optString("error","Request failed ("+code+")"));return result;}
-    private void startLogin(){try{Intent i=new Intent(Intent.ACTION_VIEW,Uri.parse("https://dvoltty.github.io/concord-ai-by-dima/?native=1"));startActivity(i);}catch(Exception e){toast("Unable to open sign-in: "+e.getMessage());}}
+    private void showChat(String prompt){
+        currentView="Chat";root=column();root.setBackgroundColor(NAVY);setContentView(root);
+        TextView title=text("✦  CONCORD AI",20,WHITE,true);title.setGravity(Gravity.CENTER);title.setPadding(dp(12),dp(13),dp(12),dp(13));root.addView(title,new LinearLayout.LayoutParams(-1,-2));
+        TextView subtitle=text("Your intelligence. Your learning. Your possibilities.",11,MUTED,false);subtitle.setGravity(Gravity.CENTER);subtitle.setPadding(0,0,0,dp(8));root.addView(subtitle);
+        messageScroll=new ScrollView(this);messageScroll.setFillViewport(false);messageScroll.setClipToPadding(false);messages=column();messages.setPadding(dp(16),dp(12),dp(16),dp(16));messageScroll.addView(messages);root.addView(messageScroll,new LinearLayout.LayoutParams(-1,0,1));
+        if(prompt==null)addMessage("assistant","Hello! I'm CONCORD AI. What would you like help with today?");
+        LinearLayout composerBar=column();composerBar.setPadding(dp(12),dp(9),dp(12),dp(10));composerBar.setBackgroundColor(PANEL);
+        LinearLayout compose=row();composer=edit("Message CONCORD AI…");composer.setMinLines(1);composer.setMaxLines(4);composer.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);compose.addView(composer,new LinearLayout.LayoutParams(0,-2,1));
+        TextView send=text("↑",23,WHITE,true);send.setGravity(Gravity.CENTER);send.setBackground(bg(BLUE,14));LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(dp(52),dp(50));sp.leftMargin=dp(8);compose.addView(send,sp);composerBar.addView(compose);TextView hint=text("Enter to send · Shift + Enter for a new line",10,MUTED,false);hint.setGravity(Gravity.CENTER);hint.setPadding(0,dp(6),0,0);composerBar.addView(hint);root.addView(composerBar,new LinearLayout.LayoutParams(-1,-2));
+        send.setOnClickListener(v->sendMessage());composer.setOnEditorActionListener((v,a,event)->{if(a==EditorInfo.IME_ACTION_SEND||a==EditorInfo.IME_ACTION_DONE){sendMessage();return true;}return false;});
+        addBottomNav();
+        if(prompt!=null){composer.setText(prompt);composer.post(this::sendMessage);}
+    }
+    private String cleanMarkdown(String s){return s.replaceAll("(?m)^\\s{0,3}#{1,6}\\s*","").replaceAll("\\*\\*(.*?)\\*\\*","$1").replaceAll("(?<!\\*)\\*([^*]+)\\*(?!\\*)","$1").replaceAll("~~(.*?)~~","$1").replaceAll("(?m)^\\s*[-*+]\\s+","• ").replaceAll("(?m)^\\s*>\\s?","");}
+    private void addMessage(String role,String body){if(messages==null)return;LinearLayout bubble=column();bubble.setPadding(dp(15),dp(12),dp(15),dp(12));bubble.setBackground(bg(role.equals("user")?Color.rgb(28,67,133):PANEL,16));TextView label=text(role.equals("user")?"YOU":"CONCORD AI",9,role.equals("user")?Color.rgb(195,220,255):Color.rgb(120,170,255),true);TextView bodyView=text(role.equals("user")?body:cleanMarkdown(body),14,WHITE,false);bodyView.setLineSpacing(dp(3),1f);bodyView.setPadding(0,dp(6),0,0);bubble.addView(label);bubble.addView(bodyView);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(11);messages.addView(bubble,p);if(messageScroll!=null)messageScroll.post(()->messageScroll.fullScroll(View.FOCUS_DOWN));}
+    private void sendMessage(){if(sending||composer==null)return;String q=composer.getText().toString().trim();if(q.isEmpty())return;composer.setText("");addMessage("user",q);sending=true;TextView wait=text("CONCORD is thinking…",12,MUTED,false);messages.addView(wait);worker.execute(()->{try{JSONObject body=new JSONObject().put("message",q).put("level","examination-focused").put("mode","general").put("conversationId",JSONObject.NULL);JSONObject data=post("/chat",body,!token.isEmpty());String answer=data.optString("answer","I couldn't generate a response. Please try again.");runOnUiThread(()->{if(messages!=null)messages.removeView(wait);addMessage("assistant",answer);sending=false;});}catch(Exception e){runOnUiThread(()->{if(messages!=null)messages.removeView(wait);toast("CONCORD couldn't complete that reply. Please try again.");sending=false;});}});}
+    private void showProfile(){
+        if(token.isEmpty()){showAuth(false);return;}base("Profile");heading("My profile","Edit the details and learning preferences on your CONCORD account.");
+        TextView load=text("Loading your account…",13,MUTED,false);content.addView(load);
+        worker.execute(()->{try{JSONObject data=post("/profile/get",new JSONObject(),true);JSONObject u=data.optJSONObject("user");runOnUiThread(()->{if(content==null)return;content.removeView(load);if(u==null){content.addView(text("Unable to load your profile.",13,MUTED,false));return;}renderProfileForm(u);});}catch(Exception e){runOnUiThread(()->load.setText("Unable to load profile. Please try again."));}});
+    }
+    private void renderProfileForm(JSONObject user){
+        EditText name=edit("Full name");name.setText(user.optString("name",""));content.addView(text("FULL NAME",10,MUTED,true));content.addView(name,fieldParams());
+        EditText email=edit("Email address");email.setText(user.optString("email",""));email.setEnabled(false);content.addView(text("EMAIL ADDRESS",10,MUTED,true));content.addView(email,fieldParams());
+        EditText focus=edit("Learning focus");focus.setText(user.optString("focus","Secondary school"));content.addView(text("LEARNING FOCUS",10,MUTED,true));content.addView(focus,fieldParams());
+        button("Save profile changes",()->{String n=name.getText().toString().trim(),f=focus.getText().toString().trim();if(n.length()<2||f.isEmpty()){toast("Enter your name and learning focus.");return;}worker.execute(()->{try{JSONObject result=post("/profile/update",new JSONObject().put("name",n).put("focus",f),true);runOnUiThread(()->toast("Your profile has been updated."));}catch(Exception e){runOnUiThread(()->toast("We couldn't save your profile. Please try again."));}});});
+    }
+    private void showAuth(boolean signup){
+        base("Account");heading(signup?"Create your account":"Sign in to CONCORD AI","Your account stays inside this app. No browser redirect.");
+        EditText name=signup?edit("Full name"):null;if(name!=null){content.addView(text("FULL NAME",10,MUTED,true));content.addView(name,fieldParams());}
+        EditText email=edit("Email address");email.setInputType(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS|InputType.TYPE_CLASS_TEXT);content.addView(text("EMAIL ADDRESS",10,MUTED,true));content.addView(email,fieldParams());
+        EditText password=edit("Password");password.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);content.addView(text("PASSWORD",10,MUTED,true));content.addView(password,fieldParams());
+        TextView status=text("",12,Color.rgb(255,185,120),false);content.addView(status);
+        button(signup?"Create account":"Sign in",()->{String n=name==null?"":name.getText().toString().trim(),em=email.getText().toString().trim(),pw=password.getText().toString();if(!em.contains("@")){status.setText("Enter a valid email address.");return;}if(signup&&(n.length()<2||pw.length()<12)){status.setText("Use your name and a password of at least 12 characters.");return;}status.setText("Securely connecting your account…");worker.execute(()->authenticate(signup,n,em,pw,status));});
+        button(signup?"Already have an account? Sign in":"Create a new account",()->showAuth(!signup));
+    }
+    private void authenticate(boolean signup,String name,String email,String password,TextView status){
+        try{
+            JSONObject credentials=new JSONObject().put("email",email).put("password",password);if(signup)credentials.put("fullName",name);
+            JSONObject account=postExternal(ID_API+(signup?"/api/register":"/api/login"),credentials,null);String session=account.optString("sessionToken");if(session.isEmpty())throw new Exception("Account verification failed.");
+            byte[] random=new byte[32];new SecureRandom().nextBytes(random);String verifier=Base64.encodeToString(random,Base64.URL_SAFE|Base64.NO_PADDING|Base64.NO_WRAP);
+            String challenge=Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.UTF_8)),Base64.URL_SAFE|Base64.NO_PADDING|Base64.NO_WRAP);
+            byte[] stateBytes=new byte[32];new SecureRandom().nextBytes(stateBytes);String state=Base64.encodeToString(stateBytes,Base64.URL_SAFE|Base64.NO_PADDING|Base64.NO_WRAP);
+            JSONObject authReq=new JSONObject().put("client_id","concord-ai-web").put("redirect_uri",REDIRECT).put("state",state).put("code_challenge",challenge).put("code_challenge_method","S256");
+            JSONObject auth=postExternal(ID_API+"/oauth/authorize",authReq,session);String redirect=auth.optString("redirect");String code=android.net.Uri.parse(redirect).getQueryParameter("code"),returnedState=android.net.Uri.parse(redirect).getQueryParameter("state");if(code==null||!state.equals(returnedState))throw new Exception("Secure verification failed.");
+            JSONObject exchanged=postExternal(ID_API+"/oauth/token",new JSONObject().put("client_id","concord-ai-web").put("redirect_uri",REDIRECT).put("code",code).put("code_verifier",verifier),null);String access=exchanged.optString("access_token");if(access.isEmpty())throw new Exception("Sign-in could not be completed.");
+            JSONObject workspace=post("/auth/sso",new JSONObject().put("dimaOneAccessToken",access),false);String newToken=workspace.optString("token");if(newToken.isEmpty())throw new Exception("Your CONCORD account could not be opened.");
+            runOnUiThread(()->{token=newToken;prefs.edit().putString("token",token).apply();showDashboard();toast(signup?"Your account is ready.":"Welcome back to CONCORD AI.");});
+        }catch(Exception e){runOnUiThread(()->status.setText("We couldn't complete sign-in. Check your details and connection, then try again."));}
+    }
+    private JSONObject postExternal(String url,JSONObject body,String bearer)throws Exception{return request(url,body,bearer);}
+    private JSONObject post(String path,JSONObject body,boolean auth)throws Exception{return request(API+path,body,auth&&!token.isEmpty()?token:null);}
+    private JSONObject request(String url,JSONObject body,String bearer)throws Exception{
+        HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setRequestMethod("POST");c.setConnectTimeout(20000);c.setReadTimeout(60000);c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");if(bearer!=null)c.setRequestProperty("Authorization","Bearer "+bearer);
+        try(OutputStream o=c.getOutputStream()){o.write(body.toString().getBytes(StandardCharsets.UTF_8));}
+        int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;while(in!=null&&(n=in.read(buf))>0)out.write(buf,0,n);c.disconnect();JSONObject result=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300)throw new Exception(result.optString("error","Request failed"));return result;
+    }
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
-    @Override public void onBackPressed(){if(!"Home".equals(currentView))showDashboard();else super.onBackPressed();}
-    private static class GradientDrawableShape {int color,radius;GradientDrawableShape(int c,int r){color=c;radius=r;}}
+    @Override public void onBackPressed(){if(!"Home".equals(currentView)){if(token.isEmpty())showHome();else showDashboard();}else super.onBackPressed();}
+    @Override protected void onDestroy(){super.onDestroy();worker.shutdown();}
 }
