@@ -24,6 +24,8 @@ const promptMap={
 };
 function firstName(){const n=String(currentUser?.name||"").trim().split(/\s+/)[0]||"there";return /^(student|user|admin|unknown|test)$/i.test(n)?"there":n.charAt(0).toUpperCase()+n.slice(1);}
 function startPrompt(prompt){if(!currentUser){if(typeof show==="function")show("signin");return;}activeChat=[];window.currentConversationId=null;if(typeof show==="function")show("chat");requestAnimationFrame(()=>{const input=$("#chatInput");if(input){input.value=prompt;input.dispatchEvent(new Event("input",{bubbles:true}));$("#chatForm")?.requestSubmit();}});}
+// Handle dashboard and sidebar learning cards in the capture phase so other page handlers cannot swallow their clicks.
+document.addEventListener("click",function(e){const target=e.target instanceof Element?e.target:e.target?.parentElement;const card=target?.closest("#appPage [data-prompt]");if(!card)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();startPrompt(card.dataset.prompt||"");},true);
 function iconButton(label,icon,attrs={}){const b=document.createElement("button");b.type="button";b.className="ca-nav-item";b.innerHTML='<span class="ca-nav-icon" aria-hidden="true">'+icon+'</span><span class="ca-nav-label">'+esc(label)+'</span>';b.title=label;Object.entries(attrs).forEach(([k,v])=>b.setAttribute(k,v));return b;}
 function section(title,items,key,icon,expanded=false){
  const group=document.createElement("section");group.className="ca-nav-group"+(expanded?"":" is-collapsed");group.dataset.navGroup=key;
