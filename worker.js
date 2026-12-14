@@ -54,8 +54,9 @@ async function askProvider(provider,history,image,env){
   if(!env.AI)return {error:"Cloudflare Workers AI binding is not configured."};
   // Use a currently supported GPT-OSS model; the previous Llama 3.1 model was deprecated.
   const model="@cf/openai/gpt-oss-20b";
-  const r=await env.AI.run(model,{messages:history.map(m=>({role:m.role,content:m.content})),max_tokens:3072});
-  const answer=typeof r==="string"?r:(r?.response||r?.result?.response||r?.output_text||r?.result?.output_text||r?.choices?.[0]?.message?.content||r?.result?.choices?.[0]?.message?.content||r?.output?.[0]?.content?.[0]?.text);
+  const r=await env.AI.run(model,{messages:history.map(m=>({role:m.role,content:m.content})),max_tokens:2048,reasoning_effort:"low"});
+  const rawAnswer=typeof r==="string"?r:(r?.response||r?.result?.response||r?.output_text||r?.result?.output_text||r?.choices?.[0]?.message?.content||r?.result?.choices?.[0]?.message?.content||r?.output?.[0]?.content?.[0]?.text);
+  const answer=typeof rawAnswer==="string"?rawAnswer:Array.isArray(rawAnswer)?rawAnswer.map(x=>typeof x==="string"?x:x?.text||"").join("\n"):rawAnswer?.text;
   if(r?.errors?.length||r?.success===false)return {error:r.errors.map(x=>x.message||String(x)).join("; ")||"Cloudflare AI returned an unsuccessful response."};
   if(typeof answer!=="string"||!answer.trim())return {error:"Cloudflare AI returned an empty response: "+JSON.stringify(r).slice(0,500)};
   return {answer,model,provider};
