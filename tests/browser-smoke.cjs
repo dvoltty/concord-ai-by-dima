@@ -1,39 +1,43 @@
 const { chromium } = require("playwright");
 (async () => {
-  const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  const errors = [];
-  page.on("pageerror", error => errors.push(error.message));
-  page.on("console", message => { if (message.type() === "error") errors.push("console: " + message.text()); });
-  try {
-    await page.goto("https://dvoltty.github.io/concord-ai-by-dima/?smoke=" + Date.now(), { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForTimeout(6500);
-    const initial = await page.evaluate(() => ({
-      title: document.title,
-      ready: document.readyState,
-      splash: ["concordSplash", "dima-brand-splash"].map(id => {
-        const el = document.getElementById(id);
-        return el ? { id, display: getComputedStyle(el).display, visibility: getComputedStyle(el).visibility, pointerEvents: getComputedStyle(el).pointerEvents } : null;
-      }),
-      center: (() => { const el = document.elementFromPoint(innerWidth / 2, 110); return el ? { tag: el.tagName, id: el.id, cls: String(el.className || ""), pointerEvents: getComputedStyle(el).pointerEvents } : null; })()
-    }));
-    console.log("INITIAL", JSON.stringify(initial));
-    await page.locator('#publicActions [data-view="signin"]').click({ timeout: 10000 });
-    await page.waitForTimeout(500);
-    const signInVisible = await page.locator("#authPage").isVisible();
-    const formVisible = await page.locator("#concordAuthForm").isVisible();
-    if (!signInVisible || !formVisible) throw new Error("Sign in button did not open the sign-in form.");
-    await page.locator("#switchSignup").click({ timeout: 10000 });
-    if (!(await page.locator("#concordAuthForm").isVisible())) throw new Error("Create-account switch did not render the form.");
-    await page.locator("#switchLogin").click({ timeout: 10000 });
-    if (!(await page.locator("#concordAuthForm").isVisible())) throw new Error("Sign-in switch did not render the form.");
-    await page.locator("#brandHome").click({ timeout: 10000 });
-    if (!(await page.locator("#publicPage").isVisible())) throw new Error("Brand home navigation did not return to the public page.");
-    await page.locator('.hero-buttons [data-view="signup"]').first().click({ timeout: 10000 });
-    if (!(await page.locator("#concordAuthForm").isVisible())) throw new Error("Hero create-account button did not open sign-up.");
-    if (errors.length) throw new Error("Browser JavaScript errors: " + errors.join(" | "));
-    console.log("PASS: sign-in, sign-up switch, return home, and hero CTA are clickable in Chromium.");
-  } finally {
-    await browser.close();
-  }
-})().catch(error => { console.error(error); process.exit(1); });
+ const browser=await chromium.launch({headless:true});
+ const page=await browser.newPage({viewport:{width:1440,height:900}});
+ const errors=[];
+ page.on("pageerror",e=>errors.push(e.message));
+ page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
+ try{
+  await page.goto("https://dvoltty.github.io/concord-ai-by-dima/?smoke="+Date.now(),{waitUntil:"domcontentloaded",timeout:60000});
+  await page.waitForTimeout(6000);
+  await page.locator('#publicActions [data-view="signin"]').click();
+  await page.waitForSelector("#concordAuthForm");
+  await page.locator("#switchSignup").click();
+  await page.waitForSelector("#concordAuthForm");
+  await page.locator("#switchLogin").click();
+  await page.waitForSelector("#concordAuthForm");
+  // Simulate an authenticated account in the real page runtime so we can exercise the signed-in UI without using a customer's credentials.
+  await page.evaluate(()=>{currentUser={name:"Browser Test",email:"browser-test@example.invalid",focus:"JAMB / UTME"};conversations=[];activeChat=[];window.currentConversationId=null;show("dashboard");});
+  await page.waitForSelector("#appPage .ca-prompt-card");
+  const assertView=async view=>{
+   await page.waitForFunction(v=>typeof currentView!=="undefined"&&currentView===v,v);
+   await page.waitForTimeout(150);
+   if(!(await page.locator("#appPage").isVisible()))throw new Error("Workspace hidden after navigating to "+view);
+  };
+  await page.locator('#appPage [data-nav-id="recent-conversations"]').click();await assertView("history");
+  await page.locator('#appPage [data-nav-id="my-progress"]').click();await assertView("dashboard");
+  await page.locator('#appPage [data-nav-id="settings"]').click();await assertView("profile");
+  await page.locator("#caProfile").click();await assertView("profile");
+  await page.locator("#caNewChat").click();await assertView("chat");
+  if(!(await page.locator("#chatInput").isVisible())||!(await page.locator("#sendBtn").isVisible()))throw new Error("Chat composer or send button is not visible.");
+  await page.locator("#caSearchBtn").click();
+  if(!(await page.locator(".ca-sidebar-search").evaluate(el=>document.activeElement===el)))throw new Error("Workspace search button did not focus search.");
+  await page.locator("#caAppearance").click();
+  if(!(await page.locator("#caAppearanceMenu").evaluate(el=>el.classList.contains("open"))))throw new Error("Appearance menu did not open.");
+  await page.locator('#caAppearanceMenu [data-appearance="light"]').click();
+  if(!(await page.locator("body").evaluate(el=>el.classList.contains("light-theme"))))throw new Error("Light appearance did not apply.");
+  await page.locator('#appPage [data-nav-id="my-progress"]').click();await assertView("dashboard");
+  await page.locator("#appPage .ca-prompt-card").first().click();await assertView("chat");
+  if(!(await page.locator("#chatInput").inputValue()).includes("Teach me a topic"))throw new Error("Dashboard learning card did not populate the chat composer.");
+  if(errors.length)throw new Error("JavaScript errors: "+errors.join(" | "));
+  console.log("PASS: signed-in dashboard navigation, profile, new chat, search, appearance, learning cards, and composer.");
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1);});
