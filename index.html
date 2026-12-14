@@ -259,15 +259,15 @@ async function startDimaOneSignIn(mode="login"){
  if(mode==="signup"&&(fullName.length<2||password.length<12)){fail("Enter your name and choose a password with at least 12 characters.");return;}
  try{
   button.disabled=true;button.textContent="Please wait…";status.hidden=true;
-  const login=await fetch(DIMA_ONE_API+(mode==="signup"?"/api/register":"/api/login"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(mode==="signup"?{fullName,email,password,rememberMe:remember}:{email,password,rememberMe:remember})});
+  const login=await fetch(API_BASE+"/dima-one"+(mode==="signup"?"/api/register":"/api/login"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(mode==="signup"?{fullName,email,password,rememberMe:remember}:{email,password,rememberMe:remember})});
   const account=await login.json().catch(()=>({}));if(!login.ok||!account.sessionToken)throw Error(account.error||"Please check your sign-in details.");localStorage.removeItem("dima_one_session");sessionStorage.removeItem("dima_one_session");(remember?localStorage:sessionStorage).setItem("dima_one_session",account.sessionToken);
   const bytes=crypto.getRandomValues(new Uint8Array(32)),verifier=btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)),challenge=btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
   const stateBytes=crypto.getRandomValues(new Uint8Array(32)),state=btoa(String.fromCharCode(...stateBytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
-  const auth=await fetch(DIMA_ONE_API+"/oauth/authorize",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+account.sessionToken},body:JSON.stringify({client_id:"concord-ai-web",redirect_uri:DIMA_ONE_REDIRECT_URI,state,code_challenge:challenge,code_challenge_method:"S256"})});
+  const auth=await fetch(API_BASE+"/dima-one/oauth/authorize",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+account.sessionToken},body:JSON.stringify({client_id:"concord-ai-web",redirect_uri:DIMA_ONE_REDIRECT_URI,state,code_challenge:challenge,code_challenge_method:"S256"})});
   const authData=await auth.json().catch(()=>({}));if(!auth.ok||!authData.redirect)throw Error("Your account is ready, but CONCORD could not connect it.");
   const callback=new URL(authData.redirect),code=callback.searchParams.get("code");if(!code||callback.searchParams.get("state")!==state)throw Error("Secure sign-in verification failed.");
-  const tokenResponse=await fetch(DIMA_ONE_API+"/oauth/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_id:"concord-ai-web",redirect_uri:DIMA_ONE_REDIRECT_URI,code,code_verifier:verifier,rememberMe:remember})});
+  const tokenResponse=await fetch(API_BASE+"/dima-one/oauth/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_id:"concord-ai-web",redirect_uri:DIMA_ONE_REDIRECT_URI,code,code_verifier:verifier,rememberMe:remember})});
   const tokenData=await tokenResponse.json().catch(()=>({}));if(!tokenResponse.ok||!tokenData.access_token)throw Error("Secure sign-in could not be completed.");
   const result=await api("/auth/sso",{dimaOneAccessToken:tokenData.access_token});if(!result.token||!result.user)throw Error("Your CONCORD workspace could not be opened.");
   (remember?localStorage:sessionStorage).setItem("concord_token",result.token);currentUser=result.user;$("#topUser").textContent=result.user.name||result.user.email;await loadConversations();show("dashboard");toast("Welcome to CONCORD AI.");
