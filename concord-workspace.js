@@ -218,6 +218,16 @@ document.addEventListener("click",function(e){
   requestAnimationFrame(()=>{const input=document.querySelector("#appPage .ca-sidebar-search");input?.focus();input?.scrollIntoView({block:"nearest"});});}
 },true);
 
+// Make every dashboard action explicit and reliable, including controls outside the sidebar.
+document.addEventListener("click",function(e){
+ const t=e.target instanceof Element?e.target:e.target?.parentElement;if(!t)return;
+ const viewButton=t.closest("#appPage .ca-dashboard-bottom [data-view],#appPage .dashboard-welcome-shell [data-view]");
+ if(viewButton){const view=viewButton.dataset.view;if(["dashboard","chat","history","profile","exams","dictionary"].includes(view)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(typeof show==="function")show(view);}return;}
+ const conversation=t.closest("#appPage [data-ca-open-conversation]");
+ if(conversation){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(typeof openConversation==="function")openConversation(conversation.dataset.caOpenConversation);return;}
+ const action=t.closest("#appPage [data-ca-action]");
+ if(action&&action.dataset.caAction==="saved-answers"){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if($("#concordSavedBtn"))$("#concordSavedBtn").click();else if(typeof toast==="function")toast("Saved answers are available from your workspace library.");}
+},true);
 const baseRender=window.renderApp;if(typeof baseRender==="function"){window.renderApp=function(view){baseRender(view);requestAnimationFrame(()=>enhance(view));};}const baseShow=window.show;if(typeof baseShow==="function"){window.show=function(view){baseShow(view);if(["dashboard","chat","history","profile","exams","dictionary"].includes(view)){requestAnimationFrame(()=>enhance(view));}else{document.body.classList.remove("concord-app-active","ca-drawer-open","ca-sidebar-collapsed");}};}
 const observer=new MutationObserver(()=>{const view=typeof currentView==="string"?currentView:"dashboard";if($("#appPage:not(.hidden) .app"))requestAnimationFrame(()=>enhance(view));else document.body.classList.remove("concord-app-active");});observer.observe($("#appPage")||document.body,{childList:true,subtree:true});
 if(localStorage.getItem("concord_workspace_sidebar")==="collapsed"&&!matchMedia("(max-width: 820px)").matches)document.body.classList.add("ca-sidebar-collapsed");
