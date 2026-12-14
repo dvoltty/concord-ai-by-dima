@@ -388,7 +388,7 @@ const CONCORD_VISIBLE_REPLY_LIMIT=10000;
 function renderAssistantAnswer(content,index){
  const full=String(content||"");
  const clipped=full.length>CONCORD_VISIBLE_REPLY_LIMIT;
- const visible=clipped?full.slice(0,CONCORD_VISIBLE_REPLY_LIMIT).replace(/\\s+$/,""):full;
+ const visible=clipped?full.slice(0,CONCORD_VISIBLE_REPLY_LIMIT).replace(/\s+$/,""):full;
  return markdownHTML(visible)+(clipped?'<div class="answer-limit-note"><span>Reply preview reached its display limit. The full response is kept in this conversation.</span><button type="button" data-continue-new-chat="'+index+'">Continue in a new chat →</button></div>':"");
 }
 function renderMessages(){
