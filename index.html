@@ -416,4 +416,23 @@ s0.parentNode.insertBefore(s1,s0);
 })();
 </script>
 
+
+<!-- CONCORD AI click-interaction recovery: splash layers must never intercept app controls. -->
+<style id="concord-click-recovery-style">#dima-brand-splash,#concordSplash{pointer-events:none!important}#dima-brand-splash.dima-done,#concordSplash.is-leaving{visibility:hidden!important;opacity:0!important}</style>
+<script id="concord-click-recovery-script">
+(function(){
+ function clearDecorativeLayers(){
+  ['dima-brand-splash','concordSplash'].forEach(function(id){
+   var el=document.getElementById(id);if(!el)return;
+   el.style.pointerEvents='none';
+   if(id==='dima-brand-splash'){el.classList.add('dima-done');}
+   else{el.classList.add('is-leaving');}
+   setTimeout(function(){if(el.isConnected)el.remove();},650);
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(clearDecorativeLayers,1800);},{once:true});
+ else setTimeout(clearDecorativeLayers,1800);
+ setTimeout(clearDecorativeLayers,5500);
+})();
+</script>
 </body></html>
