@@ -1118,7 +1118,7 @@ body.concord-chat-active #appPage .chat-shell{position:relative!important}
   const summary=compactSummary();
   activeChat=[];
   window.currentConversationId=null;
-  if(typeof window.show==="function")window.show("chat");
+  if(typeof show==="function")window.show("chat");
   setTimeout(()=>{const input=$("#chatInput"),form=$("#chatForm");if(!input||!form){notify("A new chat could not be opened. Please select New chat again.");return;}input.value="Continue our previous conversation using this automatic summary:\n\n"+summary;input.dispatchEvent(new Event("input",{bubbles:true}));form.requestSubmit();},80);
  }
  function showContextPanel(){
@@ -1247,7 +1247,7 @@ body.concord-chat-active #appPage .chat-scroll-down[hidden]{display:none!importa
   if(!host||!document.querySelector("#appPage [data-history]"))return;
   document.querySelectorAll("#appPage [data-history]").forEach(item=>{
    if(item.closest(".concord-history-row"))return;
-   const index=Number(item.dataset.history),list=window.conversations||[];
+   const index=Number(item.dataset.history),list=conversations||[];
    const c=list[index];if(!c)return;
    const row=document.createElement("div");row.className="concord-history-row";
    item.parentNode.insertBefore(row,item);row.appendChild(item);
@@ -1261,7 +1261,7 @@ body.concord-chat-active #appPage .chat-scroll-down[hidden]{display:none!importa
    row.appendChild(actions);
   });
  }
- async function refresh(){if(typeof window.loadConversations==="function")await window.loadConversations();if(typeof window.show==="function")window.show("history");}
+ async function refresh(){if(typeof loadConversations==="function")await loadConversations();if(typeof window.show==="function")show("history");}
  document.addEventListener("click",async e=>{
   const target=e.target instanceof Element?e.target:e.target?.parentElement;
   const btn=target?.closest("[data-history-action]");if(!btn)return;
@@ -1269,7 +1269,7 @@ body.concord-chat-active #appPage .chat-scroll-down[hidden]{display:none!importa
   if(btn.disabled)return;
   const action=btn.dataset.historyAction,id=btn.dataset.conversationId;
   if(!id)return;
-  const list=window.conversations||[],c=list.find(x=>String(x.id)===String(id));
+  const list=conversations||[],c=list.find(x=>String(x.id)===String(id));
   if(!c){notify("Conversation not found. Refresh your history and try again.");return;}
   btn.disabled=true;const old=btn.textContent;btn.textContent=action==="share"?"Sharing…":action==="delete"?"Deleting…":"Saving…";
   try{
