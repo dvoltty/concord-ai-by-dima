@@ -15,5 +15,7 @@ jobs:
         run: npm install --no-save playwright
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Test CONCORD AI API health
+        run: node tests/api-smoke.cjs
       - name: Test live GitHub Pages interactions
         run: node tests/browser-smoke.cjs
