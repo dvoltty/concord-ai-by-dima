@@ -402,6 +402,7 @@ function renderMessages(){
  if(window.renderMathInElement){try{renderMathInElement(box,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false}],throwOnError:false,ignoredTags:["script","noscript","style","textarea","pre","code"]});}catch{}}
  requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;const last=box.querySelector(".message-row:last-child");last?.scrollIntoView({block:"end",behavior:"auto"});});
 }
+if(typeof AbortSignal!=="undefined"&&typeof AbortSignal.timeout!=="function"){AbortSignal.timeout=function(ms){const controller=new AbortController();setTimeout(()=>controller.abort(),ms);return controller.signal;};}
 let messageQueue=[];let chatSending=false;
 function updateSendButton(){const send=$("#sendBtn"),input=$("#chatInput");if(!send||!input)return;const ready=!!input.value.trim()||!!pendingImage;send.disabled=chatSending||!ready;send.classList.toggle("is-loading",chatSending);send.setAttribute("aria-label",chatSending?"Sending message":"Send message");send.title=chatSending?"Sending…":"Send message";}
 function sendMessage(e){e.preventDefault();if(chatSending)return;const input=$("#chatInput"),text=input.value.trim();if(!text&&!pendingImage){updateSendButton();return;}const image=pendingImage;pendingImage=null;input.value="";input.style.height="auto";$("#attachmentPreview").innerHTML="";const prompt=text||"Please analyse this image.";activeChat.push({role:"user",content:prompt,...(image?{image:image.dataUrl}:{})});renderMessages();messageQueue.push({prompt,image});processMessageQueue();updateSendButton();}
@@ -843,7 +844,7 @@ body.concord-app-active .chat-messages.is-empty{display:flex!important;align-ite
   }
   body.concord-app-active #appPage .chat-compose{
     position:relative!important;
-    bottom:7vh!important;
+    bottom:18vh!important;
     z-index:60!important;
     margin-top:0!important;
     margin-bottom:0!important;
@@ -854,7 +855,7 @@ body.concord-app-active .chat-messages.is-empty{display:flex!important;align-ite
   }
   @media(max-width:850px){
     body.concord-app-active #appPage .chat-compose{
-      bottom:8vh!important;
+      bottom:16vh!important;
       padding-top:10px!important;
       padding-bottom:max(14px,env(safe-area-inset-bottom))!important;
     }
