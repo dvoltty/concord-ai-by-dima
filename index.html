@@ -835,32 +835,87 @@ body.concord-app-active .chat-messages.is-empty{display:flex!important;align-ite
 })();
 </script>
 
+<!-- CONCORD fixed dashboard / independent chat scroll -->
+<style id="concord-fixed-dashboard-chat-scroll-v5">
+/* The application frame is a fixed viewport. Long AI answers may only grow the message list. */
+html,body{height:100%;min-height:0}
+body.concord-app-active{height:100dvh;overflow:hidden!important}
+body.concord-app-active header.topbar{height:62px!important;min-height:62px!important;max-height:62px!important;flex:0 0 62px!important;overflow:visible!important}
+body.concord-app-active #appPage:not(.hidden){height:calc(100dvh - 62px)!important;min-height:0!important;max-height:calc(100dvh - 62px)!important;overflow:hidden!important}
+body.concord-app-active #appPage>.app{
+  height:100%!important;min-height:0!important;max-height:100%!important;
+  display:grid!important;grid-template-columns:260px minmax(0,1fr)!important;
+  overflow:hidden!important;align-items:stretch!important
+}
+body.concord-app-active.sidebar-collapsed #appPage>.app{grid-template-columns:76px minmax(0,1fr)!important}
+body.concord-app-active #appPage .sidebar{
+  height:100%!important;min-height:0!important;max-height:100%!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+}
+body.concord-app-active #appPage .mainpanel{
+  height:100%!important;min-height:0!important;max-height:100%!important;
+  min-width:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;padding:0!important
+}
+body.concord-app-active #appPage .chat-shell{
+  height:100%!important;min-height:0!important;max-height:100%!important;
+  min-width:0!important;flex:1 1 0!important;display:grid!important;
+  grid-template-rows:auto auto minmax(0,1fr) auto!important;
+  overflow:hidden!important;position:relative!important;margin:0!important;
+}
+body.concord-app-active #appPage .chat-head,
+body.concord-app-active #appPage #concordVNextToolbar{min-width:0!important;flex:0 0 auto!important}
+body.concord-app-active #appPage .chat-messages,
+body.concord-app-active #appPage #messages{
+  min-height:0!important;height:auto!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;overflow-anchor:auto;
+  scrollbar-gutter:stable;scroll-behavior:auto!important;
+  contain:layout paint style!important;
+}
+body.concord-app-active #appPage #messages .msg,
+body.concord-app-active #appPage .chat-messages .msg{
+  width:fit-content;max-width:min(900px,100%)!important;min-width:0!important;
+  overflow-wrap:anywhere!important;word-break:normal!important;
+}
+body.concord-app-active #appPage #messages .msg.ai *,
+body.concord-app-active #appPage .chat-messages .msg.ai *{max-width:100%}
+body.concord-app-active #appPage #messages .msg pre,
+body.concord-app-active #appPage .chat-messages .msg pre{
+  max-width:100%!important;overflow-x:auto!important;white-space:pre!important;
+}
+body.concord-app-active #appPage #messages .msg table,
+body.concord-app-active #appPage .chat-messages .msg table{
+  display:block!important;width:max-content!important;max-width:100%!important;overflow-x:auto!important;
+}
+body.concord-app-active #appPage .chat-compose{
+  position:relative!important;inset:auto!important;bottom:auto!important;top:auto!important;
+  transform:none!important;z-index:12!important;display:block!important;
+  flex:0 0 auto!important;width:100%!important;min-height:0!important;
+  visibility:visible!important;opacity:1!important;
+  padding:10px clamp(12px,3vw,28px) max(12px,env(safe-area-inset-bottom))!important;
+  margin:0!important;box-shadow:0 -6px 18px #02081722!important;
+}
+body.concord-app-active #appPage #chatForm{width:100%!important;min-width:0!important}
+body.concord-app-active #appPage #chatForm .file-tools,
+body.concord-app-active #appPage #chatForm .compose-row,
+body.concord-app-active #appPage #chatForm .chat-hint{max-width:900px!important;width:100%!important;margin-left:auto!important;margin-right:auto!important}
+body.concord-app-active #appPage #chatForm .compose-row{min-width:0!important}
+body.concord-app-active #appPage #chatInput{min-width:0!important;max-height:150px!important;resize:none!important;overflow-y:auto!important}
+@media(max-width:850px){
+ body.concord-app-active #appPage>.app{grid-template-columns:minmax(0,1fr)!important}
+ body.concord-app-active.sidebar-collapsed #appPage>.app{grid-template-columns:minmax(0,1fr)!important}
+ body.concord-app-active #appPage .mainpanel{width:100%!important}
+ body.concord-app-active #appPage .chat-shell{width:100%!important}
+ body.concord-app-active #appPage .chat-messages{padding:16px!important}
+ body.concord-app-active #appPage .chat-compose{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
+ /* The existing mobile drawer/toggle remains in control of the sidebar. */
+ body.concord-app-active #appPage .sidebar{max-height:none!important}
+}
+@media(max-height:620px){
+ body.concord-app-active #appPage .chat-head{min-height:42px!important;padding:6px 14px!important}
+ body.concord-app-active #appPage .chat-compose{padding-top:6px!important;padding-bottom:6px!important}
+}
+</style>
 </body></html>
 
-<!-- CONCORD composer raised into clear view -->
-<style id="concord-composer-raised-into-view">
-  body.concord-app-active #appPage .chat-shell{
-    padding-bottom:0!important;
-  }
-  body.concord-app-active #appPage .chat-compose{
-    position:relative!important;
-    bottom:18vh!important;
-    z-index:60!important;
-    margin-top:0!important;
-    margin-bottom:0!important;
-    box-shadow:0 -10px 24px rgba(4,12,25,.10)!important;
-  }
-  body.concord-app-active #appPage .chat-messages{
-    padding-bottom:38px!important;
-  }
-  @media(max-width:850px){
-    body.concord-app-active #appPage .chat-compose{
-      bottom:16vh!important;
-      padding-top:10px!important;
-      padding-bottom:max(14px,env(safe-area-inset-bottom))!important;
-    }
-    body.concord-app-active #appPage .chat-messages{
-      padding-bottom:48px!important;
-    }
-  }
-</style>
+
