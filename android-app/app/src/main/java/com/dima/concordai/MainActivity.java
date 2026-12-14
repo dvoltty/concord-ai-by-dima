@@ -147,6 +147,24 @@ public class MainActivity extends Activity {
         int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;while(in!=null&&(n=in.read(buf))>0)out.write(buf,0,n);c.disconnect();JSONObject result=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300)throw new Exception(result.optString("error","Request failed"));return result;
     }
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
+    // Native pull-to-refresh gesture. Chat is preserved; other screens are refreshed in place.
+    private float pullStartY=0f; private boolean pullTracking=false;
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev){
+        if(ev.getAction()==android.view.MotionEvent.ACTION_DOWN){pullStartY=ev.getY();pullTracking=true;}
+        else if(ev.getAction()==android.view.MotionEvent.ACTION_MOVE && pullTracking){
+            float dy=ev.getY()-pullStartY;
+            if(dy>dp(105) && pullStartY<dp(180)){
+                pullTracking=false;Toast.makeText(this,"Refreshing CONCORD AI…",Toast.LENGTH_SHORT).show();
+                if("Chat".equals(currentView)){if(messageScroll!=null)messageScroll.post(()->messageScroll.fullScroll(View.FOCUS_DOWN));Toast.makeText(this,"Your conversation is up to date.",Toast.LENGTH_SHORT).show();}
+                else if("Profile".equals(currentView))showProfile();
+                else if("Teach".equals(currentView))showTeach();
+                else if("Search".equals(currentView))showSearch();
+                else if("History".equals(currentView))showHistory();
+                else if(token.isEmpty())showHome();else showDashboard();
+            }
+        } else if(ev.getAction()==android.view.MotionEvent.ACTION_UP||ev.getAction()==android.view.MotionEvent.ACTION_CANCEL){pullTracking=false;}
+        return super.dispatchTouchEvent(ev);
+    }
     @Override public void onBackPressed(){if(!"Home".equals(currentView)){if(token.isEmpty())showHome();else showDashboard();}else super.onBackPressed();}
     @Override protected void onDestroy(){super.onDestroy();worker.shutdown();}
 }
