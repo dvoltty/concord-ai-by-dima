@@ -324,6 +324,15 @@ document.addEventListener("click",e=>{const speak=e.target.closest("[data-speak-
 function markdownHTML(source){
  let raw=String(source??"").replace(/\r\n?/g,"\n").trim();
  if(!raw)return "";
+ // Repair common escaped-Markdown output from model responses before parsing.
+ // This runs for fresh replies and saved/shared conversation history alike.
+ raw=raw
+  .replace(/\\\\(?=(?:\*\*|__|\*|_|\||\[|\]|\(|\)|#|>|[-+]))/g,"")
+  .replace(/\\\\[ \t]*\n/g,"\n")
+  .replace(/\\?&lt;br\\?\s*\/?&gt;/gi,"\n")
+  .replace(/\\?<br\\?\s*\/?\\?>/gi,"\n")
+  .replace(/\\\\\|/g,"|")
+  .replace(/\\\\([*_])/g,"$1");
  const lines=raw.split("\n");
  const isDivider=line=>/^\s*(?:---+|___+|\*\*\*+)\s*$/.test(line);
  const isTableRule=line=>{const cells=line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|");return cells.length>1&&cells.every(cell=>/^\s*:?-{2,}:?\s*$/.test(cell));};
