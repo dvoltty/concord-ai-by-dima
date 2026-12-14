@@ -217,14 +217,9 @@ document.addEventListener("click",e=>{const target=e.target instanceof Element?e
 $("#brandHome").addEventListener("click",e=>{if(currentUser){e.preventDefault();show("dashboard")}});
 if($("#year"))$("#year").textContent=new Date().getFullYear();
 function renderAuth(view){
- const title=view==="signup"?"Create your DIMA ONE account":view==="forgot"?"Recover your account":"Sign in with DIMA ONE";
- const isForgot=view==="forgot";
- const description=isForgot
-  ?"Password recovery is managed by DIMA ONE. Use the account recovery option there if it is available for your account."
-  :"Use one secure DIMA ONE account to access CONCORD AI. New users can create their account there and will be returned here automatically.";
- const action=isForgot?"Open DIMA ONE":"Continue to DIMA ONE";
- $("#authPage").innerHTML='<div class="auth-wrap"><section class="auth-card"><div class="eyebrow" style="color:#3978f6">CONCORD AI · BY DIMA</div><h1>'+title+'</h1><p>'+description+'</p><div class="notice">You will be redirected to the official DIMA ONE sign-in page. After successful sign-in or registration, you will return here and your CONCORD AI dashboard will open automatically.</div><p id="dimaOneStatus" class="auth-status" role="status" aria-live="polite" hidden></p><button class="btn btn-orange" id="dimaOneContinue" type="button">'+action+'</button><div class="auth-switch">'+(view==="signup"?'Already have a DIMA ONE account? <button type="button" id="switchLogin">Sign in</button>':isForgot?'Return to sign in? <button type="button" id="switchLogin">Continue</button>':'New to DIMA? <button type="button" id="switchSignup">Create an account</button>')+'</div></section></div>';
- $("#dimaOneContinue").addEventListener("click",()=>startDimaOneSignIn(isForgot?"login":view==="signup"?"signup":"login"));
+ const signup=view==="signup",forgot=view==="forgot";
+ $("#authPage").innerHTML=`<div class="auth-wrap"><section class="auth-card"><div class="eyebrow">CONCORD AI · BY DIMA</div><h1>${signup?"Create your account":forgot?"Password recovery":"Welcome back"}</h1><p>Sign in or create your account without leaving CONCORD AI.</p><form id="concordAuthForm">${signup?'<label class="field"><span>Full name</span><input name="fullName" autocomplete="name" required minlength="2"></label>':""}<label class="field"><span>Email address</span><input name="email" type="email" autocomplete="email" required></label>${forgot?"":'<label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required minlength="12"></label>'}<p id="concordAuthStatus" role="status" hidden></p><button class="btn btn-orange" id="concordAuthSubmit" type="submit">${signup?"Create account":"Sign in"}</button></form><div class="auth-switch">${signup?'Already have an account? <button type="button" id="switchLogin">Sign in</button>':'New to CONCORD AI? <button type="button" id="switchSignup">Create an account</button>'}</div></section></div>`;
+ $("#concordAuthForm")?.addEventListener("submit",e=>{e.preventDefault();startDimaOneSignIn(signup?"signup":"login");});
  $("#switchLogin")?.addEventListener("click",()=>show("signin"));
  $("#switchSignup")?.addEventListener("click",()=>show("signup"));
 }
