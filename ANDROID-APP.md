@@ -1,6 +1,6 @@
 # CONCORD AI Android app
 
-This repository now includes a native Android WebView wrapper for the existing CONCORD AI by DIMA website.
+This repository includes a native Android application with native screens for the CONCORD AI workspace. It connects directly to the existing CONCORD AI and DIMA ONE services; it does not embed the public website in a WebView.
 
 - App name: CONCORD AI
 - Android application ID: `com.dima.concordai`
