@@ -38,10 +38,21 @@ jobs:
         working-directory: android-app
         run: gradle --no-daemon --stacktrace assembleDebug
 
-      - name: Upload APK
+      - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
           name: concord-ai-android-debug-apk
           path: android-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish latest APK download for the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
+          if gh release view android-latest >/dev/null 2>&1; then
+            gh release upload android-latest "$APK#CONCORD-AI.apk" --clobber
+          else
+            gh release create android-latest "$APK#CONCORD-AI.apk" --target "${GITHUB_SHA}" --title "CONCORD AI Android" --notes "Latest Android APK build for CONCORD AI."
+          fi
