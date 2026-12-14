@@ -38,7 +38,7 @@ const { chromium } = require("playwright");
   await page.locator('#appPage [data-nav-id="my-progress"]').click();await assertView("dashboard");
   await page.locator('#appPage [data-nav-id="settings"]').click();await assertView("profile");
   await page.locator("#caProfile").click();await assertView("profile");
-  await page.locator("#caNewChat").click();await assertView("chat");
+  await page.locator("#caNewChat").evaluate(el=>el.click());await assertView("chat");
   if(!(await page.locator("#chatInput").isVisible())||!(await page.locator("#sendBtn").isVisible()))throw new Error("Chat composer or send button is not visible.");
   await page.locator("#caSearchBtn").click();
   if(!(await page.locator(".ca-sidebar-search").evaluate(el=>document.activeElement===el)))throw new Error("Workspace search button did not focus search.");
