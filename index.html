@@ -237,7 +237,7 @@ if (!Array.prototype.at) {
 const API_BASE="https://concord-ai-api.dvoltty.workers.dev/api";let currentUser=null;let currentView="home";let conversations=[];let activeChat=[];
 const $=s=>document.querySelector(s);const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let concordToastTimer=null;function toast(msg){const el=$("#toast");if(!el)return;el.textContent=String(msg||"");el.classList.remove("hidden");el.setAttribute("role","alert");el.setAttribute("aria-live","assertive");clearTimeout(concordToastTimer);concordToastTimer=setTimeout(()=>el.classList.add("hidden"),20000)}
-function show(view){currentView=view;const isWorkspace=["dashboard","chat","history","profile","exams","dictionary"].includes(view);document.body.classList.toggle("concord-app-active",isWorkspace);document.body.classList.toggle("concord-chat-active",view==="chat");if(isWorkspace&&localStorage.getItem("concord_theme")!=="light"){document.body.classList.remove("light-theme");}$("#publicPage").classList.toggle("hidden",!["home"].includes(view));$("#authPage").classList.toggle("hidden",!["signin","signup","forgot"].includes(view));$("#appPage").classList.toggle("hidden",!["dashboard","chat","history","profile","exams","dictionary"].includes(view));$("#publicActions").classList.toggle("hidden",!!currentUser);$("#userActions").classList.toggle("hidden",!currentUser);if(view==="signin"||view==="signup"||view==="forgot")renderAuth(view);if(["dashboard","chat","history","profile","exams","dictionary"].includes(view))renderApp(view);window.scrollTo(0,0)}
+function show(view){currentView=view;window.syncTawkVisibility?.();const isWorkspace=["dashboard","chat","history","profile","exams","dictionary"].includes(view);document.body.classList.toggle("concord-app-active",isWorkspace);document.body.classList.toggle("concord-chat-active",view==="chat");if(isWorkspace&&localStorage.getItem("concord_theme")!=="light"){document.body.classList.remove("light-theme");}$("#publicPage").classList.toggle("hidden",!["home"].includes(view));$("#authPage").classList.toggle("hidden",!["signin","signup","forgot"].includes(view));$("#appPage").classList.toggle("hidden",!["dashboard","chat","history","profile","exams","dictionary"].includes(view));$("#publicActions").classList.toggle("hidden",!!currentUser);$("#userActions").classList.toggle("hidden",!currentUser);if(view==="signin"||view==="signup"||view==="forgot")renderAuth(view);if(["dashboard","chat","history","profile","exams","dictionary"].includes(view))renderApp(view);window.scrollTo(0,0)}
 document.addEventListener("click",e=>{const target=e.target instanceof Element?e.target:e.target?.parentElement;const b=target?.closest("[data-view]");if(b){e.preventDefault();document.body.classList.remove("mobile-sidebar-open");show(b.dataset.view)}},true);
 window.addEventListener("hashchange",()=>{const view=location.hash.slice(1);if(["signin","signup","home"].includes(view))show(view);});
 $("#brandHome").addEventListener("click",e=>{if(currentUser){e.preventDefault();show("dashboard")}});
@@ -496,19 +496,32 @@ finishDimaOneCallback().then(done=>{if(!done)restoreSession();});
 </script><script>/* Browser preview adapter removed. */</script>
 <script src="https://dvoltty.github.io/dvoltty-creative-studio/site-features-shared.js?v=20261214-no-install1" defer></script>
 
-<!--Start of Tawk.to Script-->
-<script type="text/javascript">
-var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+<!-- Tawk.to is loaded only on the public homepage and hidden on every app/auth view. -->
+<script id="concord-homepage-tawk">
 (function(){
-var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-s1.async=true;
-s1.src='https://embed.tawk.to/6b1b600db483be440cf4fc55/1k9heudkp';
-s1.charset='UTF-8';
-s1.setAttribute('crossorigin','*');
-s0.parentNode.insertBefore(s1,s0);
+  var loaded=false;
+  window.Tawk_API=window.Tawk_API||{};
+  window.syncTawkVisibility=function(){
+    var onHomepage=(typeof currentView!=="undefined" && currentView==="home");
+    if(onHomepage && !loaded){
+      loaded=true;
+      window.Tawk_LoadStart=new Date();
+      var s=document.createElement("script");
+      s.async=true;
+      s.src="https://embed.tawk.to/6b1b600db483be440cf4fc55/1k9heudkp";
+      s.charset="UTF-8";
+      s.setAttribute("crossorigin","*");
+      s.onload=function(){if(window.Tawk_API&&typeof window.Tawk_API.showWidget==="function")window.Tawk_API.showWidget();};
+      document.head.appendChild(s);
+    }else if(loaded && window.Tawk_API){
+      if(onHomepage && typeof window.Tawk_API.showWidget==="function")window.Tawk_API.showWidget();
+      if(!onHomepage && typeof window.Tawk_API.hideWidget==="function")window.Tawk_API.hideWidget();
+    }
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",window.syncTawkVisibility,{once:true});
+  else window.syncTawkVisibility();
 })();
 </script>
-<!--End of Tawk.to Script-->
 
 <script src="https://dvoltty.github.io/dvoltty-creative-studio/site-faq.js" defer></script>
 <script src="./concord-vnext.js?v=8" defer></script><script src="./concord-platform.js?v=8" defer></script><script src="./concord-redesign.js?v=8" defer></script><script src="./concord-workspace.js?v=9" defer></script><div id="dima-brand-splash" aria-label="Loading, by DIMA"><div><div class="dima-splash-mark">D</div><div class="dima-splash-caption">Welcome to the platform</div><div class="dima-splash-line"></div><div class="dima-splash-by">by DIMA</div></div></div><script>(function(){var s=document.getElementById('dima-brand-splash');if(!s)return;function hide(){s.classList.add('dima-done');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},700)}if(document.readyState==='complete'){setTimeout(hide,650)}else{window.addEventListener('load',function(){setTimeout(hide,650)},{once:true});setTimeout(hide,4500)}})();</script>
