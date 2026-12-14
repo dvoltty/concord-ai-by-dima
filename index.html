@@ -296,8 +296,45 @@ async function lookupPronunciation(word){const host=$("#pronunciationResult");ho
 function startLanguageSpeechPractice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("Speech transcription is not supported by this browser. Try a supported Chromium browser.");return;}const host=$("#speechTranscript");host.textContent="Listening…";const rec=new SR();rec.lang="en-NG";rec.interimResults=true;rec.onresult=e=>{host.textContent=[...e.results].map(r=>r[0].transcript).join(" ");};rec.onerror=()=>{host.textContent="Microphone transcription failed. Check microphone permission.";};rec.onend=()=>{if(!host.textContent.trim())host.textContent="No speech was transcribed.";};rec.start();}
 document.addEventListener("click",e=>{const speak=e.target.closest("[data-speak-word]");if(speak)speakLanguageText(speak.dataset.speakWord);});
 function markdownHTML(source){
- const raw=String(source??"");
- if(!window.marked||!window.DOMPurify){const plain=escapeHTML(raw).replace(/^#{1,6}\s+/gm,"").replace(/\*\*(.*?)\*\*/g,"$1").replace(/~~(.*?)~~/g,"$1").replace(/^\s*[-*+]\s+/gm,"• ");return "<p>"+plain.replace(/\n/g,"<br>")+"</p>";}
+ let raw=String(source??"").replace(/\r\n?/g,"\n").trim();
+ if(!raw)return "";
+ const lines=raw.split("\n");
+ const isDivider=line=>/^\s*(?:---+|___+|\*\*\*+)\s*$/.test(line);
+ const isTableRule=line=>{const cells=line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|");return cells.length>1&&cells.every(cell=>/^\s*:?-{2,}:?\s*$/.test(cell));};
+ const cellCount=line=>line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").length;
+ const cleaned=[];
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
+  if(isTableRule(line)){
+   const prev=cleaned.length?cleaned[cleaned.length-1]:"";
+   if(!prev.includes("|")||cellCount(prev)!==cellCount(line))continue;
+  }
+  cleaned.push(line);
+ }
+ raw=cleaned.join("\n").replace(/([^\n])\n(---+|___+|\*\*\*+)\n([^\n])/g,"$1\n\n$2\n\n$3");
+ const inlineFallback=value=>escapeHTML(value).replace(/\x60([^\x60]+)\x60/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/__([^_]+)__/g,"<strong>$1</strong>").replace(/\*([^*]+)\*/g,"<em>$1</em>").replace(/~~([^~]+)~~/g,"<del>$1</del>").replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+ const fallback=()=>{
+  const rows=raw.split("\n"),html=[];let i=0,listType="";
+  const closeList=()=>{if(listType){html.push(listType==="ul"?"</ul>":"</ol>");listType="";}};
+  while(i<rows.length){
+   const line=rows[i],trim=line.trim();
+   if(!trim){closeList();i++;continue;}
+   if(isDivider(trim)){closeList();html.push("<hr>");i++;continue;}
+   if(i+1<rows.length&&line.includes("|")&&isTableRule(rows[i+1])){
+    closeList();const head=line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|");i+=2;let table="<div class=\"table-scroll\"><table><thead><tr>"+head.map(c=>"<th>"+inlineFallback(c.trim())+"</th>").join("")+"</tr></thead><tbody>";
+    while(i<rows.length&&rows[i].includes("|")&&rows[i].trim()){const cells=rows[i].trim().replace(/^\|/,"").replace(/\|$/,"").split("|");table+="<tr>"+head.map((_,j)=>"<td>"+inlineFallback((cells[j]||"").trim())+"</td>").join("")+"</tr>";i++;}
+    html.push(table+"</tbody></table></div>");continue;
+   }
+   const heading=trim.match(/^(#{1,6})\s+(.+)$/);
+   if(heading){closeList();const n=heading[1].length;html.push("<h"+n+">"+inlineFallback(heading[2])+"</h"+n+">");i++;continue;}
+   const bullet=trim.match(/^[-*+]\s+(.+)$/),number=trim.match(/^\d+[.)]\s+(.+)$/);
+   if(bullet||number){const type=bullet?"ul":"ol",item=bullet?bullet[1]:number[1];if(listType!==type){closeList();listType=type;html.push(type==="ul"?"<ul>":"<ol>");}html.push("<li>"+inlineFallback(item)+"</li>");i++;continue;}
+   closeList();const para=[trim];i++;while(i<rows.length&&rows[i].trim()&&!isDivider(rows[i])&&!/^(#{1,6})\s/.test(rows[i].trim())&&!/^[-*+]\s/.test(rows[i].trim())&&!/^\d+[.)]\s/.test(rows[i].trim())){para.push(rows[i].trim());i++;}
+   html.push("<p>"+para.map(inlineFallback).join("<br>")+"</p>");
+  }
+  closeList();return html.join("");
+ };
+ if(!window.marked||!window.DOMPurify)return fallback();
  const renderer=new marked.Renderer();
  renderer.code=({text,lang})=>{const language=(lang||"").split(/\s+/)[0];let code=text,cls="";try{if(language&&hljs.getLanguage(language)){code=hljs.highlight(text,{language}).value;cls=' class="language-'+escapeHTML(language)+' hljs"';}else{code=hljs.highlightAuto(text).value;cls=' class="hljs"';}}catch{code=escapeHTML(text);}return '<div class="code-wrap"><div class="code-head"><span>'+escapeHTML(language||"code")+'</span><button type="button" data-copy-code>Copy code</button></div><pre><code'+cls+'>'+code+'</code></pre></div>';};
  let html=marked.parse(raw,{gfm:true,breaks:false,renderer});
