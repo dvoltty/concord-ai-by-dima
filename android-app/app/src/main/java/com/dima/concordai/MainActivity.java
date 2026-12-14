@@ -68,7 +68,7 @@ public class MainActivity extends Activity {
     }
     private void base(String title){
         currentView=title;root=column();root.setBackgroundColor(NAVY);setContentView(root);
-        TextView brand=text("✦  CONCORD AI",19,WHITE,true);brand.setGravity(Gravity.CENTER);brand.setPadding(dp(12),dp(15),dp(12),dp(15));root.addView(brand,new LinearLayout.LayoutParams(-1,-2));
+        TextView brand=text("✦  CONCORD AI",20,WHITE,true);brand.setGravity(Gravity.CENTER);brand.setIncludeFontPadding(true);brand.setPadding(dp(12),dp(25),dp(12),dp(25));LinearLayout.LayoutParams brandParams=new LinearLayout.LayoutParams(-1,dp(78));brandParams.gravity=Gravity.CENTER_HORIZONTAL;root.addView(brand,brandParams);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);content=column();content.setPadding(dp(18),dp(14),dp(18),dp(20));scroll.addView(content);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         addBottomNav();
     }
@@ -91,7 +91,7 @@ public class MainActivity extends Activity {
     private LinearLayout.LayoutParams fieldParams(){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);return p;}
     private void showChat(String prompt){
         currentView="Chat";root=column();root.setBackgroundColor(NAVY);setContentView(root);
-        TextView title=text("✦  CONCORD AI",20,WHITE,true);title.setGravity(Gravity.CENTER);title.setPadding(dp(12),dp(13),dp(12),dp(13));root.addView(title,new LinearLayout.LayoutParams(-1,-2));
+        TextView title=text("✦  CONCORD AI",21,WHITE,true);title.setGravity(Gravity.CENTER);title.setIncludeFontPadding(true);title.setPadding(dp(12),dp(24),dp(12),dp(24));root.addView(title,new LinearLayout.LayoutParams(-1,dp(76)));
         TextView subtitle=text("Your intelligence. Your learning. Your possibilities.",11,MUTED,false);subtitle.setGravity(Gravity.CENTER);subtitle.setPadding(0,0,0,dp(8));root.addView(subtitle);
         messageScroll=new ScrollView(this);messageScroll.setFillViewport(false);messageScroll.setClipToPadding(false);messages=column();messages.setPadding(dp(16),dp(12),dp(16),dp(16));messageScroll.addView(messages);root.addView(messageScroll,new LinearLayout.LayoutParams(-1,0,1));
         if(prompt==null)addMessage("assistant","Hello! I'm CONCORD AI. What would you like help with today?");
@@ -122,7 +122,7 @@ public class MainActivity extends Activity {
         EditText email=edit("Email address");email.setInputType(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS|InputType.TYPE_CLASS_TEXT);content.addView(text("EMAIL ADDRESS",10,MUTED,true));content.addView(email,fieldParams());
         EditText password=edit("Password");password.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);content.addView(text("PASSWORD",10,MUTED,true));content.addView(password,fieldParams());
         TextView status=text("",12,Color.rgb(255,185,120),false);content.addView(status);
-        button(signup?"Create account":"Sign in",()->{String n=name==null?"":name.getText().toString().trim(),em=email.getText().toString().trim(),pw=password.getText().toString();if(!em.contains("@")){status.setText("Enter a valid email address.");return;}if(signup&&(n.length()<2||pw.length()<12)){status.setText("Use your name and a password of at least 12 characters.");return;}status.setText("Securely connecting your account…");worker.execute(()->authenticate(signup,n,em,pw,status));});
+        button(signup?"Create account":"Sign in",()->{String n=name==null?"":name.getText().toString().trim(),em=email.getText().toString().trim().toLowerCase(java.util.Locale.ROOT),pw=password.getText().toString();if(!em.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")){status.setText("Enter a valid email address.");return;}if(pw.isEmpty()||(signup&&(n.length()<2||pw.length()<12))){status.setText(signup?"Enter your name and use a password of at least 12 characters.":"Enter your password.");return;}status.setText("Connecting securely…");worker.execute(()->authenticate(signup,n,em,pw,status));});
         button(signup?"Already have an account? Sign in":"Create a new account",()->showAuth(!signup));
     }
     private void authenticate(boolean signup,String name,String email,String password,TextView status){
@@ -137,14 +137,14 @@ public class MainActivity extends Activity {
             JSONObject exchanged=postExternal(ID_API+"/oauth/token",new JSONObject().put("client_id","concord-ai-web").put("redirect_uri",REDIRECT).put("code",code).put("code_verifier",verifier),null);String access=exchanged.optString("access_token");if(access.isEmpty())throw new Exception("Sign-in could not be completed.");
             JSONObject workspace=post("/auth/sso",new JSONObject().put("dimaOneAccessToken",access),false);String newToken=workspace.optString("token");if(newToken.isEmpty())throw new Exception("Your CONCORD account could not be opened.");
             runOnUiThread(()->{token=newToken;prefs.edit().putString("token",token).apply();showDashboard();toast(signup?"Your account is ready.":"Welcome back to CONCORD AI.");});
-        }catch(Exception e){runOnUiThread(()->status.setText("We couldn't complete sign-in. Check your details and connection, then try again."));}
+        }catch(Exception e){String reason=e.getMessage()==null?"":e.getMessage().trim();String message=reason.isEmpty()?"We couldn't reach the sign-in service. Check your internet connection and try again.":reason;if(message.length()>180)message=message.substring(0,180);final String shown=message;runOnUiThread(()->status.setText(shown));}
     }
     private JSONObject postExternal(String url,JSONObject body,String bearer)throws Exception{return request(url,body,bearer);}
     private JSONObject post(String path,JSONObject body,boolean auth)throws Exception{return request(API+path,body,auth&&!token.isEmpty()?token:null);}
     private JSONObject request(String url,JSONObject body,String bearer)throws Exception{
-        HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setRequestMethod("POST");c.setConnectTimeout(20000);c.setReadTimeout(60000);c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");if(bearer!=null)c.setRequestProperty("Authorization","Bearer "+bearer);
+        HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setRequestMethod("POST");c.setConnectTimeout(25000);c.setReadTimeout(60000);c.setDoOutput(true);c.setUseCaches(false);c.setRequestProperty("Content-Type","application/json; charset=utf-8");c.setRequestProperty("Accept","application/json");if(bearer!=null)c.setRequestProperty("Authorization","Bearer "+bearer);
         try(OutputStream o=c.getOutputStream()){o.write(body.toString().getBytes(StandardCharsets.UTF_8));}
-        int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;while(in!=null&&(n=in.read(buf))>0)out.write(buf,0,n);c.disconnect();JSONObject result=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300)throw new Exception(result.optString("error","Request failed"));return result;
+        int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[4096];int n;try{while(in!=null&&(n=in.read(buf))>0)out.write(buf,0,n);}finally{if(in!=null)in.close();}String raw=out.toString("UTF-8");c.disconnect();JSONObject result;try{result=raw.trim().isEmpty()?new JSONObject():new JSONObject(raw);}catch(Exception parse){throw new Exception("The sign-in service returned an unreadable response. Please try again.");}if(code<200||code>=300){String detail=result.optString("error",result.optString("message",""));if(detail.isEmpty())detail="Sign-in request failed (HTTP "+code+").";throw new Exception(detail);}return result;
     }
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
     // Native pull-to-refresh gesture. Chat is preserved; other screens are refreshed in place.
