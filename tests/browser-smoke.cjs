@@ -25,8 +25,11 @@ const { chromium } = require("playwright");
   await page.locator("#switchLogin").click();
   await page.waitForSelector("#concordAuthForm");
   // Simulate an authenticated account in the real page runtime so we can exercise the signed-in UI without using a customer's credentials.
-  await page.evaluate(()=>{currentUser={name:"Browser Test",email:"browser-test@example.invalid",focus:"JAMB / UTME"};conversations=[];activeChat=[];window.currentConversationId=null;show("dashboard");});
+  await page.evaluate(()=>{currentUser={name:"Browser Test",email:"browser-test@example.invalid",focus:"JAMB / UTME"};localStorage.setItem("concord_token","browser-smoke-token");conversations=[];activeChat=[];window.currentConversationId=null;show("dashboard");});
   await page.waitForSelector("#appPage .ca-prompt-card");
+  if(!(await page.locator("body").evaluate(el=>el.classList.contains("concord-app-active"))))throw new Error("Signed-in workspace did not activate its layout theme.");
+  const appBg=await page.locator("#appPage .mainpanel").evaluate(el=>getComputedStyle(el).backgroundColor);
+  if(appBg!=="rgb(11, 18, 32)")throw new Error("Signed-in workspace is not using the dark theme: "+appBg);
   const assertView=async view=>{
    await page.waitForFunction(expected=>typeof currentView!=="undefined"&&currentView===expected,view);
    await page.waitForTimeout(150);
