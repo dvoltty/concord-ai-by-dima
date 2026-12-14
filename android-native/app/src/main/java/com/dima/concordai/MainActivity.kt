@@ -66,7 +66,7 @@ class MainActivity : Activity() {
         }
     private fun field(hintText: String, password: Boolean = false): EditText =
         EditText(this).apply {
-            hint = hintText; textSize = 15f; singleLine = true; setPadding(dp(14), dp(10), dp(14), dp(10))
+            hint = hintText; textSize = 15f; setSingleLine(true); setPadding(dp(14), dp(10), dp(14), dp(10))
             background = rounded(Color.WHITE, 12)
             inputType = if (password) android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
                         else android.text.InputType.TYPE_CLASS_TEXT
@@ -144,7 +144,7 @@ class MainActivity : Activity() {
         val logout = actionButton("Log out"); header.addView(logout, LinearLayout.LayoutParams(dp(82), dp(42)).apply { leftMargin = dp(7) })
         logout.setOnClickListener { prefs.edit().remove("concord_token").apply(); concordToken = ""; conversationId = null; transcript.clear(); showAuth() }
         root.addView(header)
-        chatScroll = ScrollView(this).apply { fillViewport = true; setPadding(dp(12), dp(12), dp(12), dp(12)) }
+        chatScroll = ScrollView(this).apply { isFillViewport = true; setPadding(dp(12), dp(12), dp(12), dp(12)) }
         messages = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; chatScroll.addView(messages)
         root.addView(chatScroll, LinearLayout.LayoutParams(-1, 0, 1f))
         if (transcript.isEmpty()) appendBubble("CONCORD AI", "Hello! I’m your learning assistant. DIMA stands for De Immaculate Model Academy. Ask me a question, attach an image, or ask me to create a study PDF.", null, true)
