@@ -836,8 +836,8 @@ body.concord-app-active .chat-messages.is-empty{display:flex!important;align-ite
 </script>
 
 <!-- CONCORD fixed dashboard / independent chat scroll -->
-<style id="concord-fixed-dashboard-chat-scroll-v6">
-/* Lock the workspace to the viewport. Only the conversation pane may scroll. */
+<style id="concord-fixed-dashboard-chat-scroll-v7">
+/* Flex layout gives the message list a real, bounded scroll viewport. */
 html,body{height:100%;min-height:0}
 body.concord-app-active{height:100dvh;min-height:0;overflow:hidden!important}
 body.concord-app-active #appPage:not(.hidden){
@@ -845,57 +845,60 @@ body.concord-app-active #appPage:not(.hidden){
  overflow:hidden!important
 }
 body.concord-app-active #appPage>.app{
- height:100%!important;min-height:0!important;max-height:100%!important;min-width:0!important;
  display:grid!important;grid-template-columns:260px minmax(0,1fr)!important;
- overflow:hidden!important;align-items:stretch!important
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-height:100%!important;
+ overflow:hidden!important
 }
 body.concord-app-active.sidebar-collapsed #appPage>.app{grid-template-columns:76px minmax(0,1fr)!important}
 body.concord-app-active #appPage .sidebar{
- height:100%!important;min-height:0!important;max-height:100%!important;min-width:0!important;
- overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important
+ min-height:0!important;max-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important
 }
 body.concord-app-active #appPage .mainpanel{
- height:100%!important;min-height:0!important;max-height:100%!important;min-width:0!important;
- display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;
- overflow:hidden!important;padding:0!important
+ display:flex!important;flex-direction:column!important;flex:1 1 auto!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-height:100%!important;
+ padding:0!important;overflow:hidden!important
 }
+body.concord-app-active #appPage .mainpanel>.mobile-nav-trigger{flex:0 0 auto!important}
 body.concord-app-active #appPage .mainpanel>.chat-shell{
- height:100%!important;min-height:0!important;max-height:100%!important;min-width:0!important;
- display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;
- overflow:hidden!important;position:relative!important;margin:0!important
+ display:flex!important;flex-direction:column!important;flex:1 1 0!important;
+ width:100%!important;height:0!important;min-width:0!important;min-height:0!important;max-height:none!important;
+ margin:0!important;position:relative!important;overflow:hidden!important
 }
-body.concord-app-active #appPage .chat-head{min-width:0!important;min-height:0!important}
-body.concord-app-active #appPage .chat-shell>.chat-messages,
-body.concord-app-active #appPage .chat-shell>#messages{
- display:flex!important;flex-direction:column!important;min-height:0!important;min-width:0!important;
- height:100%!important;max-height:100%!important;width:100%!important;
- overflow-x:hidden!important;overflow-y:auto!important;
+body.concord-app-active #appPage .chat-shell>.chat-head{flex:0 0 auto!important;min-width:0!important}
+body.concord-app-active #appPage .chat-shell>#messages,
+body.concord-app-active #appPage .chat-shell>.chat-messages{
+ display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+ width:100%!important;height:0!important;min-width:0!important;min-height:0!important;max-height:none!important;
+ overflow-x:hidden!important;overflow-y:scroll!important;
  overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;
- scrollbar-gutter:stable;scroll-behavior:auto!important;overflow-anchor:auto!important;
- touch-action:pan-y!important
+ touch-action:pan-y!important;scrollbar-gutter:stable!important;position:relative!important
 }
-body.concord-app-active #appPage .message-row{display:flex!important;flex-direction:column!important;min-width:0!important;max-width:100%!important;flex:0 0 auto!important}
+body.concord-app-active #appPage .message-row{
+ display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+ width:100%!important;min-width:0!important;max-width:100%!important
+}
 body.concord-app-active #appPage .msg{
- flex:0 0 auto!important;min-width:0!important;max-width:min(900px,100%)!important;
- overflow-wrap:anywhere!important;white-space:normal!important
+ display:block!important;flex:0 0 auto!important;min-width:0!important;
+ max-width:min(900px,100%)!important;overflow-wrap:anywhere!important;white-space:normal!important
 }
 body.concord-app-active #appPage .msg pre{max-width:100%!important;overflow-x:auto!important;white-space:pre!important}
 body.concord-app-active #appPage .msg table{
  display:block!important;width:max-content!important;max-width:100%!important;overflow-x:auto!important
 }
-/* Composer stays visible in its own bottom grid row; message history scrolls independently above it. */
-body.concord-app-active #appPage .chat-compose{
- position:sticky!important;bottom:0!important;inset-inline:0!important;transform:none!important;
- z-index:30!important;display:block!important;flex:0 0 auto!important;
- width:100%!important;min-width:0!important;min-height:0!important;
+/* Composer is a non-scrolling flex footer, always visible below the independently scrolling messages. */
+body.concord-app-active #appPage .chat-shell>#chatForm,
+body.concord-app-active #appPage .chat-shell>.chat-compose{
+ display:block!important;position:relative!important;inset:auto!important;transform:none!important;
+ z-index:40!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;
+ min-height:0!important;max-height:40dvh!important;overflow-y:auto!important;
  visibility:visible!important;opacity:1!important;background:#fff!important;
  padding:10px clamp(12px,3vw,28px) max(12px,env(safe-area-inset-bottom))!important;
  margin:0!important;box-shadow:0 -8px 22px #02081724!important
 }
-body.concord-app-active #appPage #chatForm{width:100%!important;min-width:0!important}
 body.concord-app-active #appPage #chatInput{
- display:block!important;width:100%!important;min-width:0!important;
- max-height:150px!important;resize:none!important;overflow-y:auto!important
+ display:block!important;width:100%!important;min-width:0!important;max-height:120px!important;
+ resize:none!important;overflow-y:auto!important
 }
 @media(max-width:850px){
  body.concord-app-active #appPage>.app,
@@ -904,11 +907,10 @@ body.concord-app-active #appPage #chatInput{
  body.concord-app-active #appPage .mainpanel>.chat-shell{width:100%!important;min-width:0!important}
  body.concord-app-active #appPage .sidebar{max-height:none!important}
  body.concord-app-active #appPage #messages{padding:16px!important}
- body.concord-app-active #appPage .chat-compose{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
 }
 @media(max-height:620px){
- body.concord-app-active #appPage .chat-head{min-height:42px!important;padding:6px 14px!important}
- body.concord-app-active #appPage .chat-compose{padding-top:6px!important;padding-bottom:6px!important}
+ body.concord-app-active #appPage .chat-head{min-height:40px!important;padding:5px 12px!important}
+ body.concord-app-active #appPage .chat-compose{padding-top:5px!important;padding-bottom:5px!important}
 }
 </style>
 </body></html>
