@@ -1,0 +1,19 @@
+name: Verify live DIMA brand identity
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tests/brand-live-smoke.mjs'
+      - '.github/workflows/brand-live-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Verify live DIMA homepages
+        run: node tests/brand-live-smoke.mjs
