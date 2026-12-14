@@ -360,15 +360,26 @@ function markdownHTML(source){
   }
   closeList();return html.join("");
  };
- if(!window.marked||!window.DOMPurify)return fallback();
+ const finishHTML=html=>{
+  if(window.DOMPurify)html=DOMPurify.sanitize(html,{USE_PROFILES:{html:true},ADD_ATTR:["target","rel"]});
+  const host=document.createElement("div");host.innerHTML=html;
+  host.querySelectorAll("a").forEach(a=>{a.setAttribute("target","_blank");a.setAttribute("rel","noopener noreferrer");});
+  const walker=document.createTreeWalker(host,NodeFilter.SHOW_TEXT),nodes=[];
+  while(walker.nextNode()){const n=walker.currentNode;if(!n.parentElement?.closest("pre,code"))nodes.push(n);}
+  nodes.forEach(n=>{
+   let v=n.nodeValue||"";
+   v=v.replace(/(^|\s)\*\*(?=\s|$)/g,"$1").replace(/(^|\s)\*\*(?=[A-Za-z0-9])/g,"$1").replace(/(?<=[A-Za-z0-9])\*\*(?=\s|[.,!?;:]|$)/g,"");
+   v=v.replace(/^\s*\|\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$/gm,"");
+   n.nodeValue=v;
+  });
+  if(window.renderMathInElement){try{renderMathInElement(host,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false}],throwOnError:false,ignoredTags:["script","noscript","style","textarea","pre","code"]});}catch{}}
+  return host.innerHTML;
+ };
+ if(!window.marked||!window.DOMPurify)return finishHTML(fallback());
  const renderer=new marked.Renderer();
  renderer.code=({text,lang})=>{const language=(lang||"").split(/\s+/)[0];let code=text,cls="";try{if(language&&hljs.getLanguage(language)){code=hljs.highlight(text,{language}).value;cls=' class="language-'+escapeHTML(language)+' hljs"';}else{code=hljs.highlightAuto(text).value;cls=' class="hljs"';}}catch{code=escapeHTML(text);}return '<div class="code-wrap"><div class="code-head"><span>'+escapeHTML(language||"code")+'</span><button type="button" data-copy-code>Copy code</button></div><pre><code'+cls+'>'+code+'</code></pre></div>';};
  let html=marked.parse(raw,{gfm:true,breaks:false,renderer});
- html=DOMPurify.sanitize(html,{USE_PROFILES:{html:true},ADD_ATTR:["target","rel"]});
- const host=document.createElement("div");host.innerHTML=html;
- host.querySelectorAll("a").forEach(a=>{a.setAttribute("target","_blank");a.setAttribute("rel","noopener noreferrer");});
- if(window.renderMathInElement){try{renderMathInElement(host,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false}],throwOnError:false,ignoredTags:["script","noscript","style","textarea","pre","code"]});}catch{}}
- return host.innerHTML;
+ return finishHTML(html);
 }
 
 function concordFirstName(){
