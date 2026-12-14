@@ -55,7 +55,7 @@ async function askProvider(provider,history,image,env){
   // Use a currently supported GPT-OSS model; the previous Llama 3.1 model was deprecated.
   const model="@cf/openai/gpt-oss-20b";
   const r=await env.AI.run(model,{messages:history.map(m=>({role:m.role,content:m.content})),max_tokens:3072});
-  const answer=r?.response||r?.result?.response||r?.choices?.[0]?.message?.content;
+  const answer=typeof r==="string"?r:(r?.response||r?.result?.response||r?.output_text||r?.result?.output_text||r?.choices?.[0]?.message?.content||r?.result?.choices?.[0]?.message?.content||r?.output?.[0]?.content?.[0]?.text);
   if(r?.errors?.length||r?.success===false)return {error:r.errors.map(x=>x.message||String(x)).join("; ")||"Cloudflare AI returned an unsuccessful response."};
   if(typeof answer!=="string"||!answer.trim())return {error:"Cloudflare AI returned an empty response: "+JSON.stringify(r).slice(0,500)};
   return {answer,model,provider};
@@ -89,7 +89,7 @@ async function askProvider(provider,history,image,env){
  return {answer:d.choices?.[0]?.message?.content||"",model:config.model,provider};
 }
 async function askAutomatically(history,image,env){
- const order=image?["gemini","groq","openrouter","nvidia","sambanova"]:["workers-ai","groq","gemini","openrouter","nvidia","sambanova","cohere"];
+ const order=image?["gemini","groq","workers-ai","openrouter","nvidia","sambanova"]:["gemini","workers-ai","groq","openrouter","nvidia","sambanova","cohere"];
  const ready={groq:!!env.GROQ_API_KEY,gemini:!!env.GEMINI_API_KEY,openrouter:!!env.OPENROUTER_API_KEY,"workers-ai":!!env.AI,nvidia:!!env.NVIDIA_API_KEY,sambanova:!!env.SAMBANOVA_API_KEY,cohere:!!env.COHERE_API_KEY};
  const failures=[];
  for(const provider of order){
