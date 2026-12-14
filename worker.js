@@ -118,6 +118,26 @@ if(u.pathname==="/api/english/track"){const user=await auth(req,env.DB);if(!user
 if(u.pathname==="/api/english/progress"){const user=await auth(req,env.DB);if(!user)return json({error:"Please sign in again."},401);const words=await env.DB.prepare("SELECT COUNT(*) AS n FROM vocabulary_items WHERE user_id=?").bind(user.id).first();const stats=await env.DB.prepare("SELECT activity_type,COUNT(*) AS n,AVG(score) AS avg_score,MAX(created_at) AS last_at FROM english_activity WHERE user_id=? GROUP BY activity_type").bind(user.id).all();const topics=await env.DB.prepare("SELECT topic,COUNT(*) AS n,AVG(score) AS avg_score FROM english_activity WHERE user_id=? AND topic IS NOT NULL AND topic<>'' GROUP BY topic ORDER BY n DESC LIMIT 12").bind(user.id).all();return json({savedWords:words?.n||0,stats:stats.results||[],topics:topics.results||[]});}
 
 if(u.pathname==="/api/auth/forgot-password")return json({error:"Password recovery needs an email delivery service. Contact the administrator."},501);
+if(u.pathname==="/api/exam/ask"){
+ const ip=req.headers.get("CF-Connecting-IP")||"unknown";
+ const digest=await crypto.subtle.digest("SHA-256",enc.encode("exam:"+ip));
+ const ipHash=hex(digest);
+ const now=Math.floor(Date.now()/1000),windowStart=now-3600;
+ const usage=await env.DB.prepare("SELECT window_start,requests FROM atlas_public_ai_limits WHERE ip_hash=?").bind(ipHash).first();
+ if(usage&&usage.window_start>windowStart&&usage.requests>=12)return json({error:"The exam tutor has reached its hourly request limit for this connection. Please try again later."},429);
+ if(usage&&usage.window_start>windowStart)await env.DB.prepare("UPDATE atlas_public_ai_limits SET requests=requests+1 WHERE ip_hash=?").bind(ipHash).run();
+ else await env.DB.prepare("INSERT INTO atlas_public_ai_limits(ip_hash,window_start,requests) VALUES(?,?,1) ON CONFLICT(ip_hash) DO UPDATE SET window_start=excluded.window_start,requests=1").bind(ipHash,now).run();
+ const question=String(b.question||"").trim().slice(0,10000);
+ const exam=String(b.exam||"JAMB").slice(0,40);
+ const subject=String(b.subject||"General").slice(0,80);
+ if(!question)return json({error:"Enter a question for the exam tutor."},400);
+ const system="You are the DE’ Immaculate Model Academy AI Exam Tutor, powered by CONCORD AI. DIMA always means De Immaculate Model Academy. Help Nigerian learners prepare for JAMB UTME, WAEC SSCE, NECO SSCE and Post-UTME. Current examination: "+exam+". Current subject: "+subject+". Answer the learner’s exact question accurately and patiently. Explain concepts step by step, define important terms, show formulas and worked calculations when useful, and give a short example. For grammar, explain the rule and why the answer is correct. For exam practice, clearly label newly generated questions as practice, never official past questions. Do not invent official exam questions, syllabus claims, citations, statistics or current examination notices. If uncertain, say so. Use clear, age-appropriate language and readable Markdown.";
+ const result=await askAutomatically([{role:"system",content:system},{role:"user",content:question}],null,env);
+ if(result.error)return json({error:result.error},503);
+ const answer=normalizeAssistantMarkdown(result.answer);
+ if(!answer)return json({error:"The AI provider returned an empty answer. Please try again."},502);
+ return json({ok:true,answer,provider:result.provider||"CONCORD AI",model:result.model||"automatic"});
+}
 if(u.pathname==="/api/atlas/intelligence"){
  const ip=req.headers.get("CF-Connecting-IP")||"unknown";
  const digest=await crypto.subtle.digest("SHA-256",enc.encode(ip));
