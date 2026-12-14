@@ -835,3 +835,31 @@ body.concord-app-active .chat-messages.is-empty{display:flex!important;align-ite
 </script>
 
 </body></html>
+
+<!-- CONCORD composer raised into clear view -->
+<style id="concord-composer-raised-into-view">
+  body.concord-app-active #appPage .chat-shell{
+    padding-bottom:0!important;
+  }
+  body.concord-app-active #appPage .chat-compose{
+    position:relative!important;
+    bottom:16px!important;
+    z-index:60!important;
+    margin-top:0!important;
+    margin-bottom:0!important;
+    box-shadow:0 -10px 24px rgba(4,12,25,.10)!important;
+  }
+  body.concord-app-active #appPage .chat-messages{
+    padding-bottom:38px!important;
+  }
+  @media(max-width:850px){
+    body.concord-app-active #appPage .chat-compose{
+      bottom:22px!important;
+      padding-top:10px!important;
+      padding-bottom:max(14px,env(safe-area-inset-bottom))!important;
+    }
+    body.concord-app-active #appPage .chat-messages{
+      padding-bottom:48px!important;
+    }
+  }
+</style>
