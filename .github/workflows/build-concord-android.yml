@@ -51,8 +51,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK="android-app/app/build/outputs/apk/debug/app-debug.apk"
+          cp "$APK" "CONCORD-AI.apk"
           if gh release view android-latest >/dev/null 2>&1; then
-            gh release upload android-latest "$APK#CONCORD-AI.apk" --clobber
+            gh release upload android-latest "CONCORD-AI.apk" --clobber
           else
-            gh release create android-latest "$APK#CONCORD-AI.apk" --target "${GITHUB_SHA}" --title "CONCORD AI Android" --notes "Latest Android APK build for CONCORD AI."
+            gh release create android-latest "CONCORD-AI.apk" --target "${GITHUB_SHA}" --title "CONCORD AI Android" --notes "Latest Android APK build for CONCORD AI."
           fi
