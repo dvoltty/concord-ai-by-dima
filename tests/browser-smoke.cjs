@@ -10,7 +10,7 @@ const { chromium } = require("playwright");
  const authCheck=await page.request.post("https://concord-ai-api.dvoltty.workers.dev/api/chat",{data:{message:"smoke test"}});
  if(authCheck.status()!==401)throw new Error("Chat API authentication check expected HTTP 401, received "+authCheck.status());
  console.log("API PASS: health endpoint and protected chat route respond; configured provider flags: "+JSON.stringify(healthData.providers));
- page.on("pageerror",e=>errors.push(e.message));
+ page.on("pageerror",e=>errors.push(e.stack||e.message));
  page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
  try{
   await page.goto("https://dvoltty.github.io/concord-ai-by-dima/?smoke="+Date.now(),{waitUntil:"domcontentloaded",timeout:60000});
