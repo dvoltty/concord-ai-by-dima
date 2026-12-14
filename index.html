@@ -236,7 +236,7 @@ if (!Array.prototype.at) {
 <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script><script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script><script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/build/highlight.min.js"></script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script><script>
 const API_BASE="https://concord-ai-api.dvoltty.workers.dev/api";let currentUser=null;let currentView="home";let conversations=[];let activeChat=[];
 const $=s=>document.querySelector(s);const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let concordToastTimer=null;function toast(msg){const el=$("#toast");if(!el)return;el.textContent=String(msg||"");el.classList.remove("hidden");el.setAttribute("role","alert");el.setAttribute("aria-live","assertive");clearTimeout(concordToastTimer);concordToastTimer=setTimeout(()=>el.classList.add("hidden"),12000)}
+let concordToastTimer=null;function toast(msg){const el=$("#toast");if(!el)return;el.textContent=String(msg||"");el.classList.remove("hidden");el.setAttribute("role","alert");el.setAttribute("aria-live","assertive");clearTimeout(concordToastTimer);concordToastTimer=setTimeout(()=>el.classList.add("hidden"),20000)}
 function show(view){currentView=view;const isWorkspace=["dashboard","chat","history","profile","exams","dictionary"].includes(view);document.body.classList.toggle("concord-app-active",isWorkspace);if(isWorkspace&&localStorage.getItem("concord_theme")!=="light"){document.body.classList.remove("light-theme");}$("#publicPage").classList.toggle("hidden",!["home"].includes(view));$("#authPage").classList.toggle("hidden",!["signin","signup","forgot"].includes(view));$("#appPage").classList.toggle("hidden",!["dashboard","chat","history","profile","exams","dictionary"].includes(view));$("#publicActions").classList.toggle("hidden",!!currentUser);$("#userActions").classList.toggle("hidden",!currentUser);if(view==="signin"||view==="signup"||view==="forgot")renderAuth(view);if(["dashboard","chat","history","profile","exams","dictionary"].includes(view))renderApp(view);window.scrollTo(0,0)}
 document.addEventListener("click",e=>{const target=e.target instanceof Element?e.target:e.target?.parentElement;const b=target?.closest("[data-view]");if(b){e.preventDefault();document.body.classList.remove("mobile-sidebar-open");show(b.dataset.view)}},true);
 window.addEventListener("hashchange",()=>{const view=location.hash.slice(1);if(["signin","signup","home"].includes(view))show(view);});
@@ -843,7 +843,7 @@ body.concord-app-active .chat-messages.is-empty{display:flex!important;align-ite
   }
   body.concord-app-active #appPage .chat-compose{
     position:relative!important;
-    bottom:16px!important;
+    bottom:7vh!important;
     z-index:60!important;
     margin-top:0!important;
     margin-bottom:0!important;
@@ -854,7 +854,7 @@ body.concord-app-active .chat-messages.is-empty{display:flex!important;align-ite
   }
   @media(max-width:850px){
     body.concord-app-active #appPage .chat-compose{
-      bottom:22px!important;
+      bottom:8vh!important;
       padding-top:10px!important;
       padding-bottom:max(14px,env(safe-area-inset-bottom))!important;
     }
