@@ -1100,8 +1100,8 @@ body.concord-chat-active #appPage .chat-shell{position:relative!important}
   if(/context window full|context length|maximum context|token limit|too many tokens|prompt is too long|input is too long|maximum sequence length/.test(text))showContextPanel();
  }
  function setNewChat(){
-  window.activeChat=[];window.currentConversationId=null;
-  const box=$("#messages");if(box){box.innerHTML="";box.classList.add("is-empty");}
+  activeChat=[];window.currentConversationId=null;
+  const box=$("#messages");if(typeof renderMessages==="function")renderMessages();else if(box){box.innerHTML="";box.classList.add("is-empty");}
   const input=$("#chatInput");if(input){input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();}
   installScrollControls();
  }
