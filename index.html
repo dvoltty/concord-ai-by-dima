@@ -665,4 +665,42 @@ s0.parentNode.insertBefore(s1,s0);
 })();
 </script>
 
+
+<!-- CONCORD CHROME CLICK PATCH -->
+<style id="concord-chrome-click-patch">
+html,body{pointer-events:auto!important}
+#concordSplash,#dima-brand-splash{pointer-events:none!important}
+#concordSplash:not(.is-leaving),#dima-brand-splash:not(.dima-done){visibility:hidden!important;opacity:0!important}
+#publicPage,#appPage,.topbar,.mainpanel,.sidebar,.chat-shell{pointer-events:auto}
+button,a,[role="button"],[data-view],[data-prompt],[data-nav-id]{cursor:pointer}
+</style>
+<script id="concord-chrome-click-patch-script">
+(function(){
+  function clearLoadingLayers(){
+    ['concordSplash','dima-brand-splash'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el){el.style.setProperty('pointer-events','none','important');el.style.setProperty('display','none','important');}
+    });
+  }
+  clearLoadingLayers();
+  document.addEventListener('DOMContentLoaded',clearLoadingLayers,{once:true});
+  window.addEventListener('load',clearLoadingLayers,{once:true});
+  setTimeout(clearLoadingLayers,0);
+  setTimeout(clearLoadingLayers,500);
+  // Route all data-view controls through the app's single view controller.
+  document.addEventListener('click',function(event){
+    var target=event.target instanceof Element?event.target:event.target&&event.target.parentElement;
+    if(!target)return;
+    var control=target.closest('[data-view]');
+    if(!control)return;
+    var view=control.getAttribute('data-view');
+    if(!view||typeof window.show!=='function')return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    window.show(view);
+  },true);
+})();
+</script>
+
 </body></html>
