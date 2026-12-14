@@ -27,6 +27,12 @@ const { chromium } = require("playwright");
   // Simulate an authenticated account in the real page runtime so we can exercise the signed-in UI without using a customer's credentials.
   await page.evaluate(()=>{currentUser={name:"Browser Test",email:"browser-test@example.invalid",focus:"JAMB / UTME"};localStorage.setItem("concord_token","browser-smoke-token");conversations=[];activeChat=[];window.currentConversationId=null;show("dashboard");});
   await page.waitForSelector("#appPage .ca-prompt-card");
+  // Verify remembered sessions survive a reload and restore the signed-in workspace.
+  await page.route("https://concord-ai-api.dvoltty.workers.dev/api/auth/me",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user:{name:"Browser Test",email:"browser-test@example.invalid",focus:"JAMB / UTME"}})}));
+  await page.route("https://concord-ai-api.dvoltty.workers.dev/api/conversations",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({conversations:[]})}));
+  await page.evaluate(()=>restoreSession());
+  await page.waitForFunction(()=>currentView==="dashboard");
+  if(!(await page.locator("body").evaluate(el=>el.classList.contains("concord-app-active"))))throw new Error("Remembered session did not restore workspace layout.");
   if(!(await page.locator("body").evaluate(el=>el.classList.contains("concord-app-active"))))throw new Error("Signed-in workspace did not activate its layout theme.");
   const appBg=await page.locator("#appPage .mainpanel").evaluate(el=>getComputedStyle(el).backgroundColor);
   if(appBg!=="rgb(11, 18, 32)")throw new Error("Signed-in workspace is not using the dark theme: "+appBg);
@@ -43,6 +49,13 @@ const { chromium } = require("playwright");
   await page.locator("#caProfile").click();await assertView("profile");
   await page.locator("#caNewChat").evaluate(el=>el.click());await assertView("chat");
   if(!(await page.locator("#chatInput").isVisible())||!(await page.locator("#sendBtn").isVisible()))throw new Error("Chat composer or send button is not visible.");
+  const composerBox=await page.locator("#chatForm").boundingBox();
+  if(!composerBox||composerBox.y+composerBox.height>900||composerBox.y<0)throw new Error("Chat composer is outside the visible browser viewport: "+JSON.stringify(composerBox));
+  await page.evaluate(()=>{activeChat=Array.from({length:35},(_,i)=>({role:i%2?"assistant":"user",content:"Scroll verification message "+i+" with enough text to occupy several lines. ".repeat(4)}));renderMessages();});
+  const scrollState=await page.locator("#messages").evaluate(el=>({scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,scrollTop:el.scrollTop}));
+  if(scrollState.scrollHeight<=scrollState.clientHeight)throw new Error("Chat history does not provide its own scrollable region.");
+  if(scrollState.scrollTop+scrollState.clientHeight<scrollState.scrollHeight-10)throw new Error("Chat history did not automatically scroll to the newest message.");
+  await page.evaluate(()=>{activeChat=[];renderMessages();});
   await page.locator("#caSearchBtn").click();
   if(!(await page.locator(".ca-sidebar-search").evaluate(el=>document.activeElement===el)))throw new Error("Workspace search button did not focus search.");
   await page.locator("#caAppearance").click();
