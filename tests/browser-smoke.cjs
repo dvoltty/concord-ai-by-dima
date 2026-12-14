@@ -2,7 +2,7 @@ const { chromium } = require("playwright");
 (async () => {
  const browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:900}});
- const errors=[];
+ const errors=[];\n await page.addInitScript(()=>{window.__globalScriptErrors=[];window.addEventListener("error",e=>window.__globalScriptErrors.push({message:e.message,filename:e.filename,line:e.lineno,column:e.colno}));});
  const health=await page.request.get("https://concord-ai-api.dvoltty.workers.dev/health",{timeout:30000});
  if(!health.ok())throw new Error("CONCORD API health endpoint returned HTTP "+health.status());
  const healthData=await health.json();
@@ -11,13 +11,13 @@ const { chromium } = require("playwright");
  if(authCheck.status()!==401)throw new Error("Chat API authentication check expected HTTP 401, received "+authCheck.status());
  console.log("API PASS: health endpoint and protected chat route respond; configured provider flags: "+JSON.stringify(healthData.providers));
  page.on("pageerror",e=>errors.push(e.stack||e.message));
- page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
+ page.on("console",m=>{if(m.type()==="error")errors.push(m.text()+" @ "+JSON.stringify(m.location()));});
  try{
   await page.goto("https://dvoltty.github.io/concord-ai-by-dima/?smoke="+Date.now(),{waitUntil:"domcontentloaded",timeout:60000});
   await page.waitForTimeout(6000);
   await page.locator('#publicActions [data-view="signin"]').click();
   await page.waitForTimeout(1000);
-  if(!(await page.locator("#concordAuthForm").count())){const state=await page.evaluate(()=>({showType:typeof show,view:typeof currentView!=="undefined"?currentView:null,authText:document.querySelector("#authPage")?.innerText||"",bodyText:document.body.innerText.slice(0,1200)}));throw new Error("Sign-in view did not render. Browser errors: "+errors.join(" | ")+" State: "+JSON.stringify(state));}
+  if(!(await page.locator("#concordAuthForm").count())){const state=await page.evaluate(()=>({showType:typeof show,windowShow:typeof window.show,view:typeof currentView!=="undefined"?currentView:null,authText:document.querySelector("#authPage")?.innerText||"",scriptErrors:window.__globalScriptErrors||[],scripts:Array.from(document.scripts).map(x=>({src:x.src,type:x.type,inlineLength:x.src?0:x.textContent.length,head:x.src?"":x.textContent.slice(0,35)})),bodyText:document.body.innerText.slice(0,1200)}));throw new Error("Sign-in view did not render. Browser errors: "+errors.join(" | ")+" State: "+JSON.stringify(state));}
   await page.waitForSelector("#concordAuthForm");
   await page.locator("#switchSignup").click();
   await page.waitForSelector("#concordAuthForm");
