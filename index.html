@@ -426,7 +426,8 @@ document.addEventListener("click",e=>{
  if(e.target.closest("#sidebarToggle")||e.target.closest("#sidebarOpenToggle")){toggleConcordSidebar();return;}if(e.target.closest("#sidebarOverlay")){document.body.classList.remove("mobile-sidebar-open");return;}
  const action=e.target.closest("[data-msg-action]");
  if(action){const i=Number(action.dataset.index),m=activeChat[i];if(!m)return;const kind=action.dataset.msgAction;
- if(kind==="copy"){navigator.clipboard?.writeText(m.content);toast("Response copied.");}\n if(kind==="pdf"){downloadConcordPDF(m.content);}
+ if(kind==="copy"){navigator.clipboard?.writeText(m.content);toast("Response copied.");}
+ if(kind==="pdf"){downloadConcordPDF(m.content);}
  if(kind==="like"||kind==="dislike"){localStorage.setItem("concord_feedback_"+(window.currentConversationId||"new")+"_"+i,kind);toast("Thanks for your feedback.");}
  if(kind==="save"){const saved=JSON.parse(localStorage.getItem("concord_saved_messages")||"[]");saved.push({content:m.content,conversationId:window.currentConversationId||null,savedAt:new Date().toISOString()});localStorage.setItem("concord_saved_messages",JSON.stringify(saved));toast("Saved in this browser.");}
  if(kind==="edit"){if(m.role==="user"){const input=$("#chatInput");if(input){input.value=m.content;input.focus();toast("Edit your prompt, then send it again.");}}}
