@@ -20,3 +20,6 @@ gradle :app:assembleDebug
 ```
 
 The GitHub Actions workflow `.github/workflows/concord-android.yml` builds the debug APK and uploads it as the artifact `CONCORD-AI-native-android`.
+
+
+The native app build is validated through the repository's Android GitHub Actions workflow.
