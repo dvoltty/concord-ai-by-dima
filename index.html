@@ -517,4 +517,152 @@ s0.parentNode.insertBefore(s1,s0);
 })();
 </script>
 
+
+<!-- CONCORD desktop/mobile layout and chat viewport repair -->
+<style id="concord-chat-viewport-repair">
+/* Keep the Android-sized interface compact; give laptop users a separate workspace treatment. */
+@media (min-width: 900px) {
+  body.concord-app-active #appPage { min-height: 100dvh; background:#eef3fa; }
+  body.concord-app-active #appPage > .app {
+    height:calc(100dvh - 72px); min-height:620px; overflow:hidden;
+    grid-template-columns:270px minmax(0,1fr)!important;
+    background:#eef3fa!important;
+  }
+  body.concord-app-active #appPage .sidebar {
+    height:100%; max-height:none; background:#101d35!important;
+    border-right:1px solid #263c5e!important; padding:22px 14px!important;
+  }
+  body.concord-app-active #appPage .mainpanel {
+    height:100%; min-height:0; min-width:0; overflow:hidden;
+    display:flex; flex-direction:column; padding:22px clamp(24px,3vw,48px)!important;
+    background:linear-gradient(145deg,#f5f8fd,#edf3fb)!important; color:#15243b!important;
+  }
+  body.concord-app-active #appPage .chat-shell {
+    width:min(1180px,100%); height:100%!important; min-height:0!important;
+    margin:0 auto; flex:1; display:grid;
+    grid-template-rows:auto auto minmax(0,1fr) auto!important;
+    overflow:hidden; border:1px solid #d8e2f0!important; border-radius:20px!important;
+    background:#fff!important; box-shadow:0 18px 48px #18375b12!important;
+  }
+  body.concord-app-active #appPage .chat-head {
+    min-height:68px; padding:15px 22px!important;
+    background:#fff!important; border-bottom:1px solid #e3eaf3!important;
+  }
+  body.concord-app-active #appPage .chat-head b {color:#142847!important;font-size:15px}
+  body.concord-app-active #appPage .chat-head small {color:#71829b!important}
+  body.concord-app-active #appPage #concordVNextToolbar {
+    padding:10px 18px!important; background:#f7f9fc!important;
+    border-bottom:1px solid #e5ebf3!important;
+  }
+  body.concord-app-active #appPage .chat-messages {
+    min-height:0!important; height:100%; overflow-y:auto!important;
+    overscroll-behavior:contain; padding:28px clamp(24px,5vw,72px)!important;
+    background:#f8fafd!important; color:#1b2b43!important;
+    scroll-behavior:auto!important; scrollbar-gutter:stable;
+  }
+  body.concord-app-active #appPage .msg.ai {
+    color:#1e2d44!important; background:#fff!important;
+    border:1px solid #e3eaf3!important; border-radius:4px 16px 16px 16px!important;
+    box-shadow:0 5px 18px #18375b08;
+  }
+  body.concord-app-active #appPage .msg.user {
+    color:#fff!important; background:#245fc2!important;
+    border-radius:16px 4px 16px 16px!important;
+  }
+  body.concord-app-active #appPage .msg-meta {color:#8090a7!important}
+  body.concord-app-active #appPage .chat-compose {
+    position:relative!important; z-index:5; flex:0 0 auto;
+    padding:14px 22px 17px!important; background:#fff!important;
+    border-top:1px solid #e2e9f2!important;
+    box-shadow:0 -8px 24px #19375a08;
+  }
+  body.concord-app-active #appPage .compose-row {
+    width:min(920px,100%); margin:0 auto; min-height:62px;
+    display:flex; align-items:flex-end; gap:10px;
+    padding:10px 12px!important; border:1px solid #cbd8e9!important;
+    border-radius:16px!important; background:#f8fafd!important;
+  }
+  body.concord-app-active #appPage .compose-row textarea {
+    flex:1; min-width:0; min-height:42px!important; max-height:160px!important;
+    color:#172b48!important; background:transparent!important;
+  }
+  body.concord-app-active #appPage .compose-row textarea::placeholder {color:#8392a8!important}
+  body.concord-app-active #appPage .compose-row .dict-chip {
+    color:#365b91!important; background:#edf3fc!important;
+  }
+  body.concord-app-active #appPage .compose-row .send-button {
+    flex:0 0 auto; min-width:82px; min-height:42px;
+    background:#2466cf!important; color:#fff!important;
+  }
+  body.concord-app-active #appPage .chat-hint {color:#8290a4!important}
+  body.concord-app-active #appPage .dashboard-welcome-shell {
+    width:min(1180px,100%); margin:0 auto; flex:1; min-height:0;
+    overflow-y:auto; justify-content:flex-start;
+    background:transparent!important; color:#172b48!important;
+  }
+  body.concord-app-active #appPage .concord-welcome h1 {color:#172b48!important}
+  body.concord-app-active #appPage .concord-welcome .welcome-lead {color:#36506f!important}
+  body.concord-app-active #appPage .concord-welcome .welcome-copy {color:#687b95!important}
+  body.concord-app-active #appPage .concord-welcome-card {
+    background:#fff!important; border-color:#dce5f1!important; color:#203653!important;
+    box-shadow:0 7px 20px #18375b0b;
+  }
+}
+@media (max-width: 899px) {
+  body.concord-app-active #appPage .chat-shell {
+    display:grid!important; grid-template-rows:auto minmax(0,1fr) auto!important;
+    height:calc(100dvh - 72px)!important; min-height:0!important;
+    overflow:hidden!important;
+  }
+  body.concord-app-active #appPage .chat-messages {
+    min-height:0!important; overflow-y:auto!important;
+    overscroll-behavior:contain; scroll-behavior:auto!important;
+  }
+  body.concord-app-active #appPage .chat-compose {
+    position:sticky!important; bottom:0; z-index:8; flex:0 0 auto;
+    display:block!important; visibility:visible!important; opacity:1!important;
+    padding-bottom:max(12px,env(safe-area-inset-bottom))!important;
+    background:#0d1527!important;
+  }
+  body.concord-app-active #appPage .compose-row {display:flex!important;align-items:flex-end!important}
+  body.concord-app-active #appPage .compose-row textarea {display:block!important;visibility:visible!important;min-width:0;flex:1}
+  body.concord-app-active #appPage .compose-row .send-button {display:flex!important;visibility:visible!important;opacity:1!important}
+}
+</style>
+<script id="concord-chat-scroll-repair">
+(function(){
+ if(window.__concordChatViewportRepair)return;
+ window.__concordChatViewportRepair=true;
+ var messageObserver=null, bound=null;
+ function scrollLatest(){
+  var box=document.getElementById('messages');
+  if(!box)return;
+  requestAnimationFrame(function(){
+   box.scrollTop=box.scrollHeight;
+   var typing=box.querySelector('.typing');
+   if(typing)typing.scrollIntoView({block:'end'});
+  });
+ }
+ function bind(){
+  var box=document.getElementById('messages');
+  if(!box||box===bound)return;
+  if(messageObserver)messageObserver.disconnect();
+  bound=box;
+  messageObserver=new MutationObserver(scrollLatest);
+  messageObserver.observe(box,{childList:true,subtree:true,characterData:true});
+  scrollLatest();
+ }
+ var pageObserver=new MutationObserver(bind);
+ pageObserver.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('click',function(e){
+  if(e.target.closest('[data-view="chat"],#newChat,[data-history]'))setTimeout(bind,0);
+ });
+ document.addEventListener('submit',function(e){
+  if(e.target&&e.target.id==='chatForm')scrollLatest();
+ });
+ window.addEventListener('resize',scrollLatest,{passive:true});
+ bind();
+})();
+</script>
+
 </body></html>
