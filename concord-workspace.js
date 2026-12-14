@@ -58,7 +58,7 @@ function injectSidebarStyles(){
  #appPage .app .ca-nav-chevron{font-size:14px;color:#7185a7;transition:transform .2s ease}
  #appPage .app .ca-nav-group.is-collapsed .ca-nav-chevron{transform:rotate(-90deg)}
  #appPage .app .ca-nav-list{display:flex;flex-direction:column;max-height:1000px;opacity:1;overflow:hidden;padding:2px 0 4px;transition:max-height .22s ease,opacity .18s ease,padding .18s ease}
- #appPage .app .ca-nav-group.is-collapsed .ca-nav-list{max-height:0;opacity:0;padding:0}
+ #appPage .app .ca-nav-group.is-collapsed .ca-nav-list{max-height:0;opacity:0;padding:0;visibility:hidden;pointer-events:none}#appPage .app .ca-nav-group:not(.is-collapsed) .ca-nav-list{visibility:visible;pointer-events:auto}
  #appPage .app .ca-nav-item{width:100%;min-height:33px;display:flex;align-items:center;gap:10px;padding:6px 10px;margin:1px 0;border:0;border-radius:9px;background:transparent;color:#aab8d0;text-align:left;font-size:11.5px;font-weight:620;line-height:1.35;cursor:pointer;transition:background .16s,color .16s}
  #appPage .app .ca-nav-item:hover{background:#14223a;color:#f5f8ff}
  #appPage .app .ca-nav-item.active{background:#172e53;color:#fff;box-shadow:inset 2px 0 #4b8cff}
