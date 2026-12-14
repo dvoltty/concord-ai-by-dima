@@ -3,6 +3,13 @@ const { chromium } = require("playwright");
  const browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:900}});
  const errors=[];
+ const health=await page.request.get("https://concord-ai-api.dvoltty.workers.dev/health",{timeout:30000});
+ if(!health.ok())throw new Error("CONCORD API health endpoint returned HTTP "+health.status());
+ const healthData=await health.json();
+ if(!healthData.ok||!Object.values(healthData.providers||{}).some(Boolean))throw new Error("CONCORD API is reachable but no AI provider is configured.");
+ const authCheck=await page.request.post("https://concord-ai-api.dvoltty.workers.dev/api/chat",{data:{message:"smoke test"}});
+ if(authCheck.status()!==401)throw new Error("Chat API authentication check expected HTTP 401, received "+authCheck.status());
+ console.log("API PASS: health endpoint and protected chat route respond; configured provider flags: "+JSON.stringify(healthData.providers));
  page.on("pageerror",e=>errors.push(e.message));
  page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
  try{
