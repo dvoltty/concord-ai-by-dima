@@ -16,6 +16,8 @@ const { chromium } = require("playwright");
   await page.goto("https://dvoltty.github.io/concord-ai-by-dima/?smoke="+Date.now(),{waitUntil:"domcontentloaded",timeout:60000});
   await page.waitForTimeout(6000);
   await page.locator('#publicActions [data-view="signin"]').click();
+  await page.waitForTimeout(1000);
+  if(!(await page.locator("#concordAuthForm").count())){const state=await page.evaluate(()=>({showType:typeof show,view:typeof currentView!=="undefined"?currentView:null,authText:document.querySelector("#authPage")?.innerText||"",bodyText:document.body.innerText.slice(0,1200)}));throw new Error("Sign-in view did not render. Browser errors: "+errors.join(" | ")+" State: "+JSON.stringify(state));}
   await page.waitForSelector("#concordAuthForm");
   await page.locator("#switchSignup").click();
   await page.waitForSelector("#concordAuthForm");
@@ -46,6 +48,14 @@ const { chromium } = require("playwright");
   await page.locator('#appPage [data-nav-id="my-progress"]').click();await assertView("dashboard");
   await page.locator("#appPage .ca-prompt-card").first().click();await assertView("chat");
   if(!(await page.locator("#chatInput").inputValue()).includes("Teach me a topic"))throw new Error("Dashboard learning card did not populate the chat composer.");
+  await page.evaluate(()=>{activeChat=[{role:"assistant",content:"CONCORD PDF smoke test answer."},{role:"user",content:"Attached image",image:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jYuoAAAAASUVORK5CYII="},{role:"assistant",content:"Here is an image: ![sample](https://example.com/sample.png)"}];renderMessages();});
+  if(!(await page.locator('[data-msg-action="pdf"]').count()))throw new Error("Assistant PDF export action is missing.");
+  if(!(await page.locator("#messages .message-image").count()))throw new Error("Attached image preview is missing.");
+  if(!(await page.locator("#messages .msg img:not(.message-image)").count()))throw new Error("Inline assistant images are not rendered.");
+  const downloadPromise=page.waitForEvent("download");
+  await page.locator('[data-msg-action="pdf"]').first().click();
+  const pdfDownload=await downloadPromise;
+  if(!pdfDownload.suggestedFilename().endsWith(".pdf"))throw new Error("PDF export did not produce a PDF download.");
   if(errors.length)throw new Error("JavaScript errors: "+errors.join(" | "));
   console.log("PASS: signed-in dashboard navigation, profile, new chat, search, appearance, learning cards, and composer.");
  }finally{await browser.close();}
