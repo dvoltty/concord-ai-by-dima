@@ -721,4 +721,42 @@ button,a,[role="button"],[data-view],[data-prompt],[data-nav-id]{cursor:pointer}
 })();
 </script>
 
+
+<!-- CONCORD composer interaction safety net -->
+<style id="concord-composer-interaction-fix">
+#appPage #chatForm,#appPage .chat-compose,#appPage #chatInput,#appPage #sendBtn{pointer-events:auto!important;visibility:visible!important}
+#appPage .chat-compose{position:sticky!important;bottom:0!important;z-index:30!important}
+#appPage .compose-row{position:relative!important;z-index:31!important}
+#appPage #chatInput{position:relative!important;z-index:32!important;user-select:text!important;touch-action:manipulation}
+#appPage #sendBtn{position:relative!important;z-index:33!important;cursor:pointer!important}
+</style>
+<script id="concord-composer-interaction-fix-script">
+(function(){
+ if(window.__concordComposerSafetyNet)return;
+ window.__concordComposerSafetyNet=true;
+ function syncComposer(input){
+  if(!input)return;
+  input.style.height="auto";
+  input.style.height=Math.min(input.scrollHeight,180)+"px";
+  if(typeof updateSendButton==="function")updateSendButton();
+ }
+ document.addEventListener("input",function(e){
+  if(e.target&&e.target.id==="chatInput")syncComposer(e.target);
+ },true);
+ document.addEventListener("submit",function(e){
+  if(!e.target||e.target.id!=="chatForm")return;
+  if(typeof sendMessage==="function"){
+   e.preventDefault();
+   sendMessage(e);
+  }
+ },true);
+ document.addEventListener("keydown",function(e){
+  if(e.target&&e.target.id==="chatInput"&&e.key==="Enter"&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.isComposing&&!e.repeat){
+   e.preventDefault();
+   const form=document.getElementById("chatForm");
+   if(form&&form.requestSubmit)form.requestSubmit();
+  }
+ },true);
+})();
+</script>
 </body></html>
