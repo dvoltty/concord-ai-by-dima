@@ -2,7 +2,8 @@ const { chromium } = require("playwright");
 (async () => {
  const browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:900}});
- const errors=[];\n await page.addInitScript(()=>{window.__globalScriptErrors=[];window.addEventListener("error",e=>window.__globalScriptErrors.push({message:e.message,filename:e.filename,line:e.lineno,column:e.colno}));});
+ const errors=[];
+ await page.addInitScript(()=>{window.__globalScriptErrors=[];window.addEventListener("error",e=>window.__globalScriptErrors.push({message:e.message,filename:e.filename,line:e.lineno,column:e.colno}));});
  const health=await page.request.get("https://concord-ai-api.dvoltty.workers.dev/health",{timeout:30000});
  if(!health.ok())throw new Error("CONCORD API health endpoint returned HTTP "+health.status());
  const healthData=await health.json();
