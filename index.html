@@ -237,7 +237,7 @@ if (!Array.prototype.at) {
 const API_BASE="https://concord-ai-api.dvoltty.workers.dev/api";let currentUser=null;let currentView="home";let conversations=[];let activeChat=[];
 const $=s=>document.querySelector(s);const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let concordToastTimer=null;function toast(msg){const el=$("#toast");if(!el)return;el.textContent=String(msg||"");el.classList.remove("hidden");el.setAttribute("role","alert");el.setAttribute("aria-live","assertive");clearTimeout(concordToastTimer);concordToastTimer=setTimeout(()=>el.classList.add("hidden"),20000)}
-function show(view){currentView=view;const isWorkspace=["dashboard","chat","history","profile","exams","dictionary"].includes(view);document.body.classList.toggle("concord-app-active",isWorkspace);if(isWorkspace&&localStorage.getItem("concord_theme")!=="light"){document.body.classList.remove("light-theme");}$("#publicPage").classList.toggle("hidden",!["home"].includes(view));$("#authPage").classList.toggle("hidden",!["signin","signup","forgot"].includes(view));$("#appPage").classList.toggle("hidden",!["dashboard","chat","history","profile","exams","dictionary"].includes(view));$("#publicActions").classList.toggle("hidden",!!currentUser);$("#userActions").classList.toggle("hidden",!currentUser);if(view==="signin"||view==="signup"||view==="forgot")renderAuth(view);if(["dashboard","chat","history","profile","exams","dictionary"].includes(view))renderApp(view);window.scrollTo(0,0)}
+function show(view){currentView=view;const isWorkspace=["dashboard","chat","history","profile","exams","dictionary"].includes(view);document.body.classList.toggle("concord-app-active",isWorkspace);document.body.classList.toggle("concord-chat-active",view==="chat");if(isWorkspace&&localStorage.getItem("concord_theme")!=="light"){document.body.classList.remove("light-theme");}$("#publicPage").classList.toggle("hidden",!["home"].includes(view));$("#authPage").classList.toggle("hidden",!["signin","signup","forgot"].includes(view));$("#appPage").classList.toggle("hidden",!["dashboard","chat","history","profile","exams","dictionary"].includes(view));$("#publicActions").classList.toggle("hidden",!!currentUser);$("#userActions").classList.toggle("hidden",!currentUser);if(view==="signin"||view==="signup"||view==="forgot")renderAuth(view);if(["dashboard","chat","history","profile","exams","dictionary"].includes(view))renderApp(view);window.scrollTo(0,0)}
 document.addEventListener("click",e=>{const target=e.target instanceof Element?e.target:e.target?.parentElement;const b=target?.closest("[data-view]");if(b){e.preventDefault();document.body.classList.remove("mobile-sidebar-open");show(b.dataset.view)}},true);
 window.addEventListener("hashchange",()=>{const view=location.hash.slice(1);if(["signin","signup","home"].includes(view))show(view);});
 $("#brandHome").addEventListener("click",e=>{if(currentUser){e.preventDefault();show("dashboard")}});
@@ -384,11 +384,18 @@ function concordWelcomeHTML(){
  return '<section class="concord-welcome"><div class="concord-welcome-heading"><div class="eyebrow">DIMA · DE IMMACULATE MODEL ACADEMY</div><h1>'+greeting+' Welcome to CONCORD AI.</h1><p class="welcome-lead">Ready to learn something new today?</p></div><p class="welcome-copy">I&#39;m here to make studying easier, explain difficult topics, help you practise questions, and prepare you for your examinations.<br><br>Whether you&#39;re preparing for JAMB, WAEC, NECO, or Post-UTME, let&#39;s make learning simpler, smarter, and more enjoyable.</p><div class="welcome-question">What would you like to learn today?</div><div class="concord-welcome-cards"><button class="concord-welcome-card" data-prompt="Teach me a topic. Ask what subject and topic I want to learn, then explain it in simple terms with examples."><span class="welcome-icon">📚</span><span><b>Teach me a topic</b><small>Explain something difficult in simple terms.</small></span></button><button class="concord-welcome-card" data-prompt="Practise exam questions with me. Ask which examination, subject and topic, then give me interactive practice questions one at a time."><span class="welcome-icon">📝</span><span><b>Practise exam questions</b><small>Test my knowledge with practice questions.</small></span></button><button class="concord-welcome-card" data-prompt="Help me understand a topic. Break it down step by step, give clear examples and check my understanding."><span class="welcome-icon">🧠</span><span><b>Help me understand</b><small>Break down a topic step by step.</small></span></button><button class="concord-welcome-card" data-prompt="Help me prepare for JAMB. Ask my subjects and current level, then build a focused preparation plan and give me JAMB-style practice."><span class="welcome-icon">🎯</span><span><b>Prepare for JAMB</b><small>Practise and improve your exam performance.</small></span></button></div></section>';
 }
 
+const CONCORD_VISIBLE_REPLY_LIMIT=10000;
+function renderAssistantAnswer(content,index){
+ const full=String(content||"");
+ const clipped=full.length>CONCORD_VISIBLE_REPLY_LIMIT;
+ const visible=clipped?full.slice(0,CONCORD_VISIBLE_REPLY_LIMIT).replace(/\\s+$/,""):full;
+ return markdownHTML(visible)+(clipped?'<div class="answer-limit-note"><span>Reply preview reached its display limit. The full response is kept in this conversation.</span><button type="button" data-continue-new-chat="'+index+'">Continue in a new chat →</button></div>':"");
+}
 function renderMessages(){
  const box=$("#messages");if(!box)return;
  if(!activeChat.length){box.classList.add("is-empty");box.innerHTML=concordWelcomeHTML();return;}
  box.classList.remove("is-empty");
- box.innerHTML=activeChat.map((m,i)=>'<div class="message-row"><div class="msg '+(m.role==="user"?"user":"ai")+'"><div class="msg-meta">'+(m.role==="user"?"YOU":"CONCORD AI")+'</div>'+(m.image?'<img class="message-image" src="'+m.image+'" alt="Image attached by you" loading="lazy">':"")+(m.role==="assistant"?markdownHTML(m.content):escapeHTML(m.content).replace(/\n/g,"<br>"))+'</div>'+(m.role==="assistant"?'<div class="message-actions"><button data-msg-action="copy" data-index="'+i+'" data-message-id="'+(m.id||"")+'" data-conversation-id="'+(window.currentConversationId||"")+'">Copy</button><button data-msg-action="pdf" data-index="'+i+'">Download PDF</button><button data-msg-action="read" data-index="'+i+'">Read aloud</button><button data-msg-action="like" data-index="'+i+'">Like</button><button data-msg-action="dislike" data-index="'+i+'">Dislike</button><button data-msg-action="save" data-index="'+i+'">Save</button>'+(m.id?'<button data-msg-action="delete" data-index="'+i+'">Delete</button>':'')+'<button data-msg-action="regenerate" data-index="'+i+'">Regenerate</button></div>':'<div class="message-actions"><button data-msg-action="copy" data-index="'+i+'">Copy</button><button data-msg-action="edit" data-index="'+i+'">Edit prompt</button>'+(m.id?'<button data-msg-action="delete" data-index="'+i+'">Delete</button>':'')+'</div>')+'</div>').join("");
+ box.innerHTML=activeChat.map((m,i)=>'<div class="message-row"><div class="msg '+(m.role==="user"?"user":"ai")+'"><div class="msg-meta">'+(m.role==="user"?"YOU":"CONCORD AI")+'</div>'+(m.image?'<img class="message-image" src="'+m.image+'" alt="Image attached by you" loading="lazy">':"")+(m.role==="assistant"?renderAssistantAnswer(m.content,i):escapeHTML(m.content).replace(/\n/g,"<br>"))+'</div>'+(m.role==="assistant"?'<div class="message-actions"><button data-msg-action="copy" data-index="'+i+'" data-message-id="'+(m.id||"")+'" data-conversation-id="'+(window.currentConversationId||"")+'">Copy</button><button data-msg-action="pdf" data-index="'+i+'">Download PDF</button><button data-msg-action="read" data-index="'+i+'">Read aloud</button><button data-msg-action="like" data-index="'+i+'">Like</button><button data-msg-action="dislike" data-index="'+i+'">Dislike</button><button data-msg-action="save" data-index="'+i+'">Save</button>'+(m.id?'<button data-msg-action="delete" data-index="'+i+'">Delete</button>':'')+'<button data-msg-action="regenerate" data-index="'+i+'">Regenerate</button></div>':'<div class="message-actions"><button data-msg-action="copy" data-index="'+i+'">Copy</button><button data-msg-action="edit" data-index="'+i+'">Edit prompt</button>'+(m.id?'<button data-msg-action="delete" data-index="'+i+'">Delete</button>':'')+'</div>')+'</div>').join("");
  const last=activeChat[activeChat.length-1];
  if(last?.role==="assistant"){
   const t=String(last.content||"").toLowerCase();
@@ -409,7 +416,21 @@ function sendMessage(e){e.preventDefault();if(chatSending)return;const input=$("
 async function processMessageQueue(){if(chatSending)return;chatSending=true;const send=$("#sendBtn");updateSendButton();try{while(messageQueue.length){const item=messageQueue.shift();const box=$("#messages"),typing=document.createElement("div");typing.className="typing";typing.textContent="One sec — I’m thinking this through…";box.appendChild(typing);box.scrollTop=box.scrollHeight;try{const token=localStorage.getItem("concord_token")||sessionStorage.getItem("concord_token");if(!token)throw new Error("Your CONCORD sign-in session is missing. Please sign in again.");const res=await fetch(API_BASE+"/chat",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({message:item.prompt,level:$("#explanationLevel")?.value||"examination-focused",image:item.image?{dataUrl:item.image.dataUrl,name:item.image.name}:null,conversationId:window.currentConversationId||null,mode:document.querySelector("#concordMode")?.value||sessionStorage.getItem("concord_mode")||"general"}),signal:AbortSignal.timeout(120000)});const data=await res.json();if(!res.ok)throw new Error(data.error||"The AI service is unavailable.");const userMessage=activeChat[activeChat.length-1];if(userMessage?.role==="user")userMessage.id=data.userMessageId;activeChat.push({id:data.assistantMessageId,role:"assistant",content:data.answer,created_at:new Date().toISOString()});window.currentConversationId=data.conversationId||window.currentConversationId;}catch(err){console.error("CONCORD chat request failed:",err);item.failedReason=String(err?.message||"Unknown connection or AI provider error").replace(/\s+/g," ").slice(0,180);toast("Reply failed: "+item.failedReason);}finally{typing.remove();renderMessages();if(item.failedReason){const failed=document.createElement("div");failed.className="msg ai";const note=document.createElement("p");note.textContent="I couldn’t finish that reply. "+item.failedReason;const retry=document.createElement("button");retry.type="button";retry.className="btn btn-light";retry.textContent="↻ Retry reply";retry.addEventListener("click",()=>{failed.remove();delete item.failedReason;messageQueue.unshift(item);processMessageQueue();});failed.append(note,retry);$("#messages")?.appendChild(failed);$("#messages").scrollTop=$("#messages").scrollHeight;}}}}finally{chatSending=false;updateSendButton();await loadConversations();}}
 let pendingImage=null;
 document.addEventListener("change",async e=>{if(e.target.id!=="imageInput"||!e.target.files?.[0])return;const file=e.target.files[0];if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>12*1024*1024){toast("Choose a PNG, JPEG or WebP image under 12 MB.");return;}const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});pendingImage={dataUrl,name:file.name};updateSendButton();$("#attachmentPreview").innerHTML='<span class="file-chip">📎 '+escapeHTML(file.name)+' <button type="button" id="removeImage">×</button></span>';});
-document.addEventListener("click",e=>{if(e.target.id==="removeImage"){pendingImage=null;$("#attachmentPreview").innerHTML="";$("#imageInput").value="";}if(e.target.id==="newChat"){activeChat=[];window.currentConversationId=null;renderMessages();}});
+document.addEventListener("click",e=>{
+ const continueButton=e.target.closest("[data-continue-new-chat]");
+ if(continueButton){
+  const previous=activeChat[Number(continueButton.dataset.continueNewChat)];
+  if(previous&&previous.role==="assistant"){
+   const tail=String(previous.content||"").slice(-1600);
+   const prompt="Continue the answer below in a NEW conversation. Do not repeat the completed parts. Resume from the exact point where it stopped, and finish the remaining explanation.\\n\\nPrevious answer ending:\\n"+tail;
+   activeChat=[];window.currentConversationId=null;show("chat");
+   const input=$("#chatInput");if(input){input.value=prompt;$("#chatForm").requestSubmit();}
+  }
+  return;
+ }
+ if(e.target.id==="removeImage"){pendingImage=null;$("#attachmentPreview").innerHTML="";$("#imageInput").value="";}
+ if(e.target.id==="newChat"){activeChat=[];window.currentConversationId=null;renderMessages();}
+});
 
 
 function downloadConcordPDF(message){
@@ -931,6 +952,35 @@ body.concord-app-active #appPage .message-row{flex:0 0 auto!important;max-width:
  body.concord-app-active #appPage>.app,body.concord-app-active.sidebar-collapsed #appPage>.app{grid-template-columns:minmax(0,1fr)!important}
  body.concord-app-active #appPage>.app>.mainpanel{width:100%!important}
  body.concord-app-active #appPage .mainpanel>.chat-shell{width:100%!important}
+}
+</style>
+
+<!-- CONCORD CHAT LAYOUT: single viewport owner and bounded reply preview -->
+<style id="concord-chat-layout-v9">
+body.concord-app-active:not(.concord-chat-active){height:auto!important;min-height:100%!important;overflow:auto!important}
+body.concord-chat-active{height:100dvh!important;min-height:0!important;overflow:hidden!important}
+body.concord-chat-active #appPage:not(.hidden){position:fixed!important;inset:62px 0 0 0!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important}
+body.concord-chat-active #appPage>.app{display:grid!important;grid-template-columns:260px minmax(0,1fr)!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:hidden!important}
+body.concord-chat-active #appPage>.app>.mainpanel{display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:100%!important;max-height:100%!important;padding:0!important;overflow:hidden!important}
+body.concord-chat-active #appPage .mainpanel>.mobile-nav-trigger{flex:0 0 auto!important}
+body.concord-chat-active #appPage .mainpanel>.chat-shell{display:flex!important;flex:1 1 0!important;flex-direction:column!important;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;max-height:none!important;margin:0!important;overflow:hidden!important;position:relative!important}
+body.concord-chat-active #appPage .chat-shell>.chat-head{display:flex!important;flex:0 0 auto!important;min-height:62px!important}
+body.concord-chat-active #appPage .chat-shell>#messages{display:flex!important;flex:1 1 0!important;min-width:0!important;min-height:0!important;height:0!important;max-height:none!important;flex-direction:column!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;scrollbar-gutter:stable!important}
+body.concord-chat-active #appPage .chat-shell>#chatForm{display:block!important;flex:0 0 auto!important;position:relative!important;inset:auto!important;width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;overflow:visible!important;visibility:visible!important;opacity:1!important;z-index:5!important;padding:10px 16px max(12px,env(safe-area-inset-bottom))!important;background:#0b1220!important;border-top:1px solid #26344d!important}
+body.concord-chat-active #appPage #chatForm #chatInput{display:block!important;min-height:46px!important;max-height:120px!important;overflow-y:auto!important;visibility:visible!important;opacity:1!important}
+body.concord-chat-active #appPage .message-row{flex:0 0 auto!important;max-width:100%!important}
+body.concord-chat-active #appPage .chat-messages .msg{max-width:min(820px,94%)!important;overflow-wrap:anywhere!important}
+.answer-limit-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 4px;padding:13px 14px;border:1px solid #344665;border-radius:13px;background:#111a2d;color:#b9c9e2;font-size:12px;line-height:1.5}
+.answer-limit-note button{border:0;border-radius:999px;background:#3978f6;color:white;font-weight:750;padding:10px 14px;cursor:pointer}
+@media(max-width:850px){
+ body.concord-chat-active #appPage>.app{grid-template-columns:minmax(0,1fr)!important}
+ body.concord-chat-active #appPage>.app>.sidebar{display:none!important}
+ body.concord-chat-active #appPage>.app>.mainpanel{width:100%!important}
+ body.concord-chat-active #appPage .mainpanel>.chat-shell{width:100%!important}
+}
+@media(max-height:620px){
+ body.concord-chat-active #appPage .chat-head{min-height:44px!important;padding:6px 12px!important}
+ body.concord-chat-active #appPage .chat-compose{padding-top:5px!important;padding-bottom:5px!important}
 }
 </style>
 </body></html>
