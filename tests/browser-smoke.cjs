@@ -18,7 +18,7 @@ const { chromium } = require("playwright");
   await page.evaluate(()=>{currentUser={name:"Browser Test",email:"browser-test@example.invalid",focus:"JAMB / UTME"};conversations=[];activeChat=[];window.currentConversationId=null;show("dashboard");});
   await page.waitForSelector("#appPage .ca-prompt-card");
   const assertView=async view=>{
-   await page.waitForFunction(v=>typeof currentView!=="undefined"&&currentView===v,v);
+   await page.waitForFunction(expected=>typeof currentView!=="undefined"&&currentView===expected,view);
    await page.waitForTimeout(150);
    if(!(await page.locator("#appPage").isVisible()))throw new Error("Workspace hidden after navigating to "+view);
   };
