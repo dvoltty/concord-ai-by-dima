@@ -1020,6 +1020,112 @@ body.concord-chat-active #appPage .msg table{display:block!important;width:max-c
  body.concord-chat-active #appPage #chatForm{padding-top:5px!important;padding-bottom:5px!important}
 }
 </style>
+
+<!-- CONCORD chat actions, context-window recovery, pricing link and scroll controls -->
+<style id="concord-chat-actions-v11">
+body.concord-chat-active #appPage .chat-shell{position:relative!important}
+#concordChatScrollControls{position:absolute;right:20px;bottom:132px;z-index:35;display:flex;flex-direction:column;gap:7px}
+#concordChatScrollControls button{width:38px;height:38px;border:1px solid #405779;border-radius:50%;background:#172744;color:#fff;font-size:18px;box-shadow:0 5px 18px #0005;cursor:pointer}
+#concordChatScrollControls button:hover{background:#245fc2}
+#concordContextFull{margin:18px auto 12px;max-width:850px;padding:18px;border:1px solid #45618b;border-radius:16px;background:linear-gradient(145deg,#172744,#101b30);color:#f5f7ff;box-shadow:0 12px 35px #0003}
+#concordContextFull h3{margin:0 0 8px;font-size:17px;color:#fff}
+#concordContextFull p{margin:0 0 14px;color:#c1cde0;font-size:13px;line-height:1.65}
+#concordContextFull .context-actions{display:flex;flex-wrap:wrap;gap:9px}
+#concordContextFull button,#concordContextFull a{border:0;border-radius:10px;padding:10px 14px;background:#3978f6;color:white;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}
+#concordContextFull .context-secondary{background:#263954;color:#e7efff}
+#concordPricingDialog{position:fixed;inset:0;z-index:10050;display:none;place-items:center;padding:18px;background:#020817d9}
+#concordPricingDialog.open{display:grid}
+#concordPricingDialog .pricing-card{width:min(620px,100%);max-height:88dvh;overflow:auto;border:1px solid #344665;border-radius:20px;padding:24px;background:#101b30;color:#f5f7ff;box-shadow:0 24px 80px #0009}
+#concordPricingDialog h2{margin:0 0 10px;font-size:24px}
+#concordPricingDialog p,#concordPricingDialog li{font-size:13px;line-height:1.7;color:#bdcbe0}
+#concordPricingDialog .pricing-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+#concordPricingDialog button,#concordPricingDialog a{border:0;border-radius:10px;padding:11px 15px;background:#3978f6;color:#fff;font-weight:800;text-decoration:none;cursor:pointer}
+#concordPricingDialog .secondary{background:#263954;color:#e7efff}
+@media(max-width:560px){#concordChatScrollControls{right:10px;bottom:145px}#concordContextFull{margin:12px 0;padding:14px}}
+</style>
+<div id="concordPricingDialog" role="dialog" aria-modal="true" aria-labelledby="concordPricingTitle">
+ <section class="pricing-card">
+  <h2 id="concordPricingTitle">CONCORD AI plans &amp; free offer</h2>
+  <p><strong>Free access offer</strong><br>Claim the current free access offer by creating or signing in to your CONCORD AI account. Availability and included usage are subject to the offer attached to your account.</p>
+  <p><strong>More context and higher usage</strong><br>Paid-plan pricing and expanded context allowances will be shown here once the official plan rates are published. No unconfirmed prices are displayed.</p>
+  <div class="pricing-actions">
+   <button type="button" id="concordClaimFree">Claim free offer</button>
+   <a href="https://dvoltty.github.io/concord-ai-by-dima/" class="secondary">CONCORD AI home</a>
+   <button type="button" id="concordPricingClose" class="secondary">Close</button>
+  </div>
+ </section>
+</div>
+<script id="concord-chat-actions-v11-script">
+(function(){
+ if(window.__concordChatActionsV11)return;window.__concordChatActionsV11=true;
+ const $=s=>document.querySelector(s);
+ function notify(message){if(typeof window.toast==="function")window.toast(message);else{const el=$("#toast");if(el){el.textContent=message;el.classList.remove("hidden");}}}
+ function pricing(open){const d=$("#concordPricingDialog");if(!d)return;d.classList.toggle("open",open);d.style.display=open?"grid":"none";}
+ function scrollMessages(where){const box=$("#messages");if(!box)return;box.scrollTo({top:where==="top"?0:box.scrollHeight,behavior:"smooth"});}
+ function installScrollControls(){
+  const shell=$("#appPage:not(.hidden) .chat-shell");if(!shell)return;
+  let controls=$("#concordChatScrollControls");
+  if(!controls){controls=document.createElement("div");controls.id="concordChatScrollControls";controls.setAttribute("aria-label","Chat navigation");controls.innerHTML='<button type="button" data-chat-scroll="top" aria-label="Scroll to top" title="Scroll to top">↑</button><button type="button" data-chat-scroll="bottom" aria-label="Scroll to bottom" title="Scroll to bottom">↓</button>';shell.append(controls);}
+ }
+ function compactSummary(){
+  const rows=Array.isArray(window.activeChat)?window.activeChat:[];
+  const user=rows.filter(x=>x.role==="user").map(x=>String(x.content||"").trim()).filter(Boolean);
+  const answers=rows.filter(x=>x.role==="assistant").map(x=>String(x.content||"").trim()).filter(Boolean);
+  const latestQuestions=user.slice(-12);
+  const latestAnswers=answers.slice(-5).map(x=>x.length>700?x.slice(0,700)+"…":x);
+  let out="AUTOMATIC CONVERSATION SUMMARY\n";
+  out+="Main questions and requests:\n"+(latestQuestions.length?latestQuestions.map((x,i)=>(i+1)+". "+x.slice(0,550)).join("\n"):"No earlier user questions were available.")+"\n\n";
+  out+="Key answer context:\n"+(latestAnswers.length?latestAnswers.map((x,i)=>(i+1)+". "+x).join("\n\n"):"No earlier assistant answers were available.")+"\n\n";
+  out+="Continue from the last point. Preserve the user's goals, decisions, names, constraints and unfinished tasks. Do not repeat completed work. Ask a clarification only if essential.";
+  return out.slice(0,6500);
+ }
+ function startFreshWithSummary(){
+  const summary=compactSummary();
+  window.activeChat=[];
+  window.currentConversationId=null;
+  if(typeof window.show==="function")window.show("chat");
+  setTimeout(()=>{const input=$("#chatInput"),form=$("#chatForm");if(!input||!form){notify("A new chat could not be opened. Please select New chat again.");return;}input.value="Continue our previous conversation using this automatic summary:\n\n"+summary;input.dispatchEvent(new Event("input",{bubbles:true}));form.requestSubmit();},80);
+ }
+ function showContextPanel(){
+  const box=$("#messages");if(!box||$("#concordContextFull"))return;
+  const card=document.createElement("section");card.id="concordContextFull";
+  card.innerHTML='<h3>Context window full</h3><p>Start a new chat with an automatic summary of this conversation, or claim the free offer and review CONCORD AI plan information for more context and usage options.</p><div class="context-actions"><button type="button" data-context-action="summary">＋ New chat with summary</button><button type="button" class="context-secondary" data-context-action="pricing">Claim free offer</button></div>';
+  box.append(card);box.scrollTop=box.scrollHeight;
+ }
+ function detectContextFailure(){
+  const box=$("#messages");if(!box)return;
+  const text=(box.innerText||"").toLowerCase();
+  if(/context window full|context length|maximum context|token limit|too many tokens|prompt is too long|input is too long|maximum sequence length/.test(text))showContextPanel();
+ }
+ function setNewChat(){
+  window.activeChat=[];window.currentConversationId=null;
+  const box=$("#messages");if(box){box.innerHTML="";box.classList.add("is-empty");if(typeof window.concordWelcomeHTML==="function")box.innerHTML=window.concordWelcomeHTML();}
+  const input=$("#chatInput");if(input){input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();}
+  installScrollControls();
+ }
+ document.addEventListener("click",function(e){
+  const t=e.target instanceof Element?e.target:e.target?.parentElement;if(!t)return;
+  const scroll=t.closest("[data-chat-scroll]");if(scroll){e.preventDefault();scrollMessages(scroll.dataset.chatScroll);return;}
+  const context=t.closest("[data-context-action]");if(context){e.preventDefault();if(context.dataset.contextAction==="summary")startFreshWithSummary();else pricing(true);return;}
+  if(t.closest("#concordPricingClose")){pricing(false);return;}
+  if(t.closest("#concordClaimFree")){pricing(false);if(typeof window.show==="function")window.show("signup");return;}
+  if(t.closest("#caNewChat,#newChat,[data-nav-id='new-chat'],[data-view='chat']")&&document.body.classList.contains("concord-chat-active")){
+   if(t.closest("#caNewChat,#newChat,[data-nav-id='new-chat']")){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();setNewChat();return;}
+  }
+  if(t.closest("#caAppearance")){return;}
+  if(t.closest("#caChatShare,#cpShareChat,#concordShareChat")){if(!window.currentConversationId){notify("Send a message before creating a share link.");}return;}
+  if(t.closest("#cpRevokeShare")&&!window.currentConversationId){e.preventDefault();e.stopImmediatePropagation();notify("There is no saved conversation link to revoke.");return;}
+  if(t.closest("#concordPricingLink,[data-concord-pricing]")){e.preventDefault();pricing(true);}
+ },true);
+ const observer=new MutationObserver(()=>{installScrollControls();detectContextFailure();});
+ observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+ document.addEventListener("submit",e=>{if(e.target?.id==="chatForm")requestAnimationFrame(()=>scrollMessages("bottom"));});
+ window.addEventListener("resize",installScrollControls,{passive:true});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")pricing(false);});
+ installScrollControls();
+})();
+</script>
+
 </body></html>
 
 
