@@ -222,7 +222,7 @@ class MainActivity : Activity() {
                 val result = requestJson(concordApi + "/api/chat", body, concordToken)
                 val answer = result.optString("answer")
                 if (answer.isBlank()) throw Exception("No answer was returned.")
-                conversationId = result.optString("conversationId", conversationId)
+                val returnedConversationId = result.optString("conversationId"); if (returnedConversationId.isNotBlank()) conversationId = returnedConversationId
                 runOnUiThread {
                     appendBubble("CONCORD AI", answer, null, true); transcript.add("CONCORD AI: $answer")
                     sendButton.isEnabled = true; sendButton.text = "Send"
