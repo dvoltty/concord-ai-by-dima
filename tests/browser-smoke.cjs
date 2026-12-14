@@ -49,6 +49,13 @@ const { chromium } = require("playwright");
   await page.locator('#appPage [data-nav-id="my-progress"]').click();await assertView("dashboard");
   await page.locator("#appPage .ca-prompt-card").first().click();await assertView("chat");
   if(!(await page.locator("#chatInput").inputValue()).includes("Teach me a topic"))throw new Error("Dashboard learning card did not populate the chat composer.");
+  await page.route("https://concord-ai-api.dvoltty.workers.dev/api/chat",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({answer:"Browser test reply: chat sending works.",conversationId:"browser-smoke-chat",userMessageId:"browser-user-1",assistantMessageId:"browser-assistant-1"})}));
+  await page.locator("#chatInput").fill("Please test sending a new chat message.");
+  if(await page.locator("#sendBtn").isDisabled())throw new Error("Send button stayed disabled after typing a message.");
+  await page.locator("#sendBtn").click();
+  await page.waitForFunction(()=>document.querySelector("#messages")?.innerText.includes("Browser test reply: chat sending works."),{timeout:10000});
+  if(!(await page.locator("#messages").innerText()).includes("Please test sending a new chat message."))throw new Error("Submitted user message was not added to the conversation.");
+
   await page.evaluate(()=>{activeChat=[{role:"assistant",content:"CONCORD PDF smoke test answer."},{role:"user",content:"Attached image",image:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jYuoAAAAASUVORK5CYII="},{role:"assistant",content:"Here is an image: ![sample](https://example.com/sample.png)"}];renderMessages();});
   if(!(await page.locator('[data-msg-action="pdf"]').count()))throw new Error("Assistant PDF export action is missing.");
   if(!(await page.locator("#messages .message-image").count()))throw new Error("Attached image preview is missing.");
