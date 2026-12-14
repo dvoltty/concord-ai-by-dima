@@ -279,7 +279,7 @@ function startLanguageSpeechPractice(){const SR=window.SpeechRecognition||window
 document.addEventListener("click",e=>{const speak=e.target.closest("[data-speak-word]");if(speak)speakLanguageText(speak.dataset.speakWord);});
 function markdownHTML(source){
  const raw=String(source??"");
- if(!window.marked||!window.DOMPurify)return "<p>"+escapeHTML(raw).replace(/\n/g,"<br>")+"</p>";
+ if(!window.marked||!window.DOMPurify){const plain=escapeHTML(raw).replace(/^#{1,6}\s+/gm,"").replace(/\*\*(.*?)\*\*/g,"$1").replace(/~~(.*?)~~/g,"$1").replace(/^\s*[-*+]\s+/gm,"• ");return "<p>"+plain.replace(/\n/g,"<br>")+"</p>";}
  const renderer=new marked.Renderer();
  renderer.code=({text,lang})=>{const language=(lang||"").split(/\s+/)[0];let code=text,cls="";try{if(language&&hljs.getLanguage(language)){code=hljs.highlight(text,{language}).value;cls=' class="language-'+escapeHTML(language)+' hljs"';}else{code=hljs.highlightAuto(text).value;cls=' class="hljs"';}}catch{code=escapeHTML(text);}return '<div class="code-wrap"><div class="code-head"><span>'+escapeHTML(language||"code")+'</span><button type="button" data-copy-code>Copy code</button></div><pre><code'+cls+'>'+code+'</code></pre></div>';};
  let html=marked.parse(raw,{gfm:true,breaks:false,renderer});
